@@ -59,6 +59,15 @@
   const printBtn = document.getElementById("btn-print");
   const statusEl = document.getElementById("status-message");
 
+  const zoomOutBtn = document.getElementById("btn-zoom-out");
+  const zoomInBtn = document.getElementById("btn-zoom-in");
+  const zoomFitBtn = document.getElementById("btn-zoom-fit");
+  const zoomValueEl = document.getElementById("zoom-value");
+
+  const MIN_ZOOM = 0.1;
+  const MAX_ZOOM = 1.0;
+  let manualZoom = null;
+  let currentScale = 0.29;
   let statusTimer = null;
 
   function setStatus(message, isError = false) {
@@ -261,28 +270,51 @@
     }
   });
 
-  // Live Responsive Scaling via CSS transform: scale(...)
+  // Live Responsive Scaling & Zoom Preview via CSS transform: scale(...)
+  function getFitScale(sheetWidth, sheetHeight) {
+    const availableWidth = Math.max(240, previewViewport.clientWidth - 24);
+    let scale = availableWidth / sheetWidth;
+
+    if (window.innerWidth > 960) {
+      const availableHeight = Math.max(320, previewViewport.clientHeight - 24);
+      scale = Math.min(scale, availableHeight / sheetHeight);
+    }
+
+    return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, scale));
+  }
+
+  function updateZoomUi() {
+    if (zoomValueEl) {
+      zoomValueEl.textContent = `${Math.round(currentScale * 100)}%`;
+    }
+    if (zoomFitBtn) {
+      zoomFitBtn.classList.toggle("is-active", manualZoom === null);
+    }
+    if (zoomOutBtn) {
+      zoomOutBtn.disabled = currentScale <= MIN_ZOOM + 0.005;
+    }
+    if (zoomInBtn) {
+      zoomInBtn.disabled = currentScale >= MAX_ZOOM - 0.005;
+    }
+  }
+
   function updatePreviewScale() {
     if (!previewViewport || !a1Sheet || !scaleWrapper) return;
 
-    // Temporarily ensure we read unscaled millimeter-derived dimensions (841mm x 594mm)
+    // Read unscaled millimeter-derived dimensions (841mm x 594mm)
     const sheetWidth = a1Sheet.offsetWidth;
     const sheetHeight = a1Sheet.offsetHeight;
     if (!sheetWidth || !sheetHeight) return;
 
-    const availableWidth = Math.max(240, previewViewport.clientWidth - 8);
-    let scale = availableWidth / sheetWidth;
+    const scale = manualZoom !== null
+      ? Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, manualZoom))
+      : getFitScale(sheetWidth, sheetHeight);
 
-    if (window.innerWidth > 960) {
-      const availableHeight = Math.max(360, window.innerHeight - 52);
-      scale = Math.min(scale, availableHeight / sheetHeight);
-    }
-
-    scale = Math.min(1, Math.max(0.1, scale));
-
+    currentScale = scale;
     a1Sheet.style.transform = `scale(${scale})`;
     scaleWrapper.style.width = `${Math.round(sheetWidth * scale)}px`;
     scaleWrapper.style.height = `${Math.round(sheetHeight * scale)}px`;
+    updateZoomUi();
   }
 
   // Export to Single-Page A1 Horizontal PDF (841mm x 594mm)
@@ -389,6 +421,34 @@
   printBtn.addEventListener("click", () => {
     window.print();
   });
+
+  if (zoomInBtn) {
+    zoomInBtn.addEventListener("click", () => {
+      const base = manualZoom !== null ? manualZoom : currentScale;
+      const next = Math.min(MAX_ZOOM, Math.ceil((base + 0.04) * 10) / 10);
+      manualZoom = Math.max(base + 0.05 > MAX_ZOOM ? MAX_ZOOM : next, MIN_ZOOM);
+      updatePreviewScale();
+    });
+  }
+
+  if (zoomOutBtn) {
+    zoomOutBtn.addEventListener("click", () => {
+      const base = manualZoom !== null ? manualZoom : currentScale;
+      const next = Math.max(MIN_ZOOM, Math.floor((base - 0.04) * 10) / 10);
+      manualZoom = Math.min(base - 0.05 < MIN_ZOOM ? MIN_ZOOM : next, MAX_ZOOM);
+      updatePreviewScale();
+    });
+  }
+
+  if (zoomFitBtn) {
+    zoomFitBtn.addEventListener("click", () => {
+      manualZoom = null;
+      updatePreviewScale();
+      if (previewViewport) {
+        previewViewport.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+      }
+    });
+  }
 
   window.addEventListener("resize", updatePreviewScale);
   if (typeof ResizeObserver === "function" && previewViewport) {

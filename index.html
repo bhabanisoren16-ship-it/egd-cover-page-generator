@@ -181,6 +181,29 @@
           </section>
         </div>
       </div>
+
+      <!-- Zoom Preview Controls (Hidden on Print) -->
+      <div class="zoom-controls" role="group" aria-label="Preview Zoom Controls">
+        <button type="button" id="btn-zoom-out" class="zoom-btn" aria-label="Zoom out" title="Zoom out">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+        <span id="zoom-value" class="zoom-value" aria-live="polite">Fit</span>
+        <button type="button" id="btn-zoom-in" class="zoom-btn" aria-label="Zoom in" title="Zoom in">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+        <span class="zoom-divider" aria-hidden="true"></span>
+        <button type="button" id="btn-zoom-fit" class="zoom-btn zoom-fit-btn" aria-label="Fit preview to screen"
+          title="Fit to screen">
+          Fit
+        </button>
+      </div>
     </main>
   </div>
 </body>
