@@ -12,8 +12,6 @@
   --ui-border-strong: rgba(255, 255, 255, 0.22);
   --ui-text: #f8fafc;
   --ui-muted: #cbd5e1;
-  --ui-accent: #6366f1;
-  --ui-accent-hover: #4f46e5;
   --ui-focus: rgba(129, 140, 248, 0.28);
   --ui-radius: 8px;
 }
@@ -494,14 +492,6 @@ body {
   display: none;
 }
 
-.detail-label {
-  font-weight: 400;
-}
-
-.detail-value {
-  font-weight: 400;
-}
-
 /* ==========================================================================
    Responsive Mobile & Tablet Layout
    ========================================================================== */
@@ -522,10 +512,6 @@ body {
 
   .preview-panel {
     padding: 16px 12px 28px;
-  }
-
-  .preview-toolbar {
-    max-width: 100%;
   }
 }
 

@@ -154,6 +154,13 @@
     targetEl.appendChild(sup);
   }
 
+  function toggleDetailRow(rowEl, valueEl, text) {
+    if (rowEl) {
+      rowEl.hidden = !text;
+    }
+    valueEl.textContent = text;
+  }
+
   function updatePreview() {
     const teacher = teacherInput.value.trim().toUpperCase();
     const student = nameInput.value.trim().toUpperCase();
@@ -165,22 +172,13 @@
 
     semesterSelect.classList.toggle("is-placeholder", !semester);
 
-    previewTeacher.hidden = !teacher;
-    previewTeacher.textContent = teacher;
+    toggleDetailRow(previewTeacher, previewTeacher, teacher);
     previewName.textContent = student;
     previewRegNo.textContent = regNo;
     previewBranch.textContent = branch;
     renderSemesterValue(previewSemester, semester);
-
-    if (rowSection) {
-      rowSection.hidden = !section;
-    }
-    previewSection.textContent = section;
-
-    if (rowGroup) {
-      rowGroup.hidden = !group;
-    }
-    previewGroup.textContent = group;
+    toggleDetailRow(rowSection, previewSection, section);
+    toggleDetailRow(rowGroup, previewGroup, group);
   }
 
   function handleFieldInput(event) {
@@ -295,8 +293,8 @@
       return;
     }
 
-    const originalLabel = downloadPdfBtn.querySelector("span")?.textContent || "Download PDF";
     const btnSpan = downloadPdfBtn.querySelector("span");
+    const originalLabel = btnSpan?.textContent || "Download PDF";
     downloadPdfBtn.disabled = true;
     if (btnSpan) btnSpan.textContent = "Generating...";
     setStatus("Rendering high-resolution A1 landscape PDF...");
