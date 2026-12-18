@@ -499,21 +499,33 @@ body {
    ========================================================================== */
 
 @media (max-width: 960px) {
+  html,
+  body {
+    background-attachment: scroll;
+    background-color: #14172b;
+  }
+
   .app-shell {
     flex-direction: column;
+    min-height: 100dvh;
+    background: var(--ui-bg);
   }
 
   .editor-panel {
     width: 100%;
     position: static;
     max-height: none;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     border-right: none;
     border-bottom: 1px solid var(--ui-border);
     padding: 18px 16px;
   }
 
   .preview-panel {
-    padding: 16px 12px 28px;
+    padding: 20px 12px max(32px, env(safe-area-inset-bottom));
+    justify-content: flex-start;
   }
 }
 
