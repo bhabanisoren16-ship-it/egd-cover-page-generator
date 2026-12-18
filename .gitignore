@@ -1,0 +1,15 @@
+.vercel/
+.agent/
+.agents/
+.gemini/
+.gsd/
+adapters/
+scripts/
+GSD-STYLE.md
+model_capabilities.yaml
+PROJECT_RULES.md
+VERSION
+*.pdf
+*.log
+.DS_Store
+Thumbs.db

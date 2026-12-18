@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EGDL Cover Page Generator — OUTR</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="logo-data.js"></script>
+  <script src="vendor/html2canvas.min.js" defer></script>
+  <script src="vendor/jspdf.umd.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- Left Panel: Compact Editor Form (Hidden on Print) -->
+    <aside class="editor-panel" aria-label="Cover Page Details Form">
+      <header class="editor-header">
+        <div class="editor-badge">OUTR · A1 Landscape</div>
+        <h1 class="editor-title">EGDL Cover Page Generator</h1>
+        <p class="editor-subtitle">Engineering Graphics and Design Lab</p>
+      </header>
+
+      <form id="cover-form" class="editor-form" autocomplete="off" novalidate>
+        <div class="field-group">
+          <label for="input-teacher">Teacher's Name</label>
+          <input id="input-teacher" name="teacherName" type="text" value="" placeholder="TEACHER NAME" maxlength="80" />
+        </div>
+
+        <div class="field-group">
+          <label for="input-name">Name <span class="label-hint">(Student Name)</span></label>
+          <input id="input-name" name="studentName" type="text" value="" placeholder="STUDENT NAME" maxlength="80" />
+        </div>
+
+        <div class="field-group">
+          <label for="input-regno">Registration No.</label>
+          <input id="input-regno" name="regNo" type="text" value="" placeholder="REGISTRATION NUMBER" maxlength="30" />
+        </div>
+
+        <div class="field-group">
+          <label for="input-branch">Branch</label>
+          <div class="combobox" id="branch-combobox">
+            <input id="input-branch" name="branch" type="text" value="" placeholder="BRANCH" maxlength="70"
+              role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="branch-listbox" />
+            <button type="button" id="branch-toggle" class="combobox-toggle" aria-label="Toggle branch suggestions"
+              tabindex="-1">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <ul id="branch-listbox" class="combobox-menu" role="listbox" hidden></ul>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="input-semester">Semester</label>
+          <select id="input-semester" name="semester" class="is-placeholder">
+            <option value="" selected hidden>SEM</option>
+            <option value="1st">1st</option>
+            <option value="2nd">2nd</option>
+            <option value="3rd">3rd</option>
+            <option value="4th">4th</option>
+            <option value="5th">5th</option>
+            <option value="6th">6th</option>
+            <option value="7th">7th</option>
+            <option value="8th">8th</option>
+          </select>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="input-group">Group</label>
+            <input id="input-group" name="group" type="text" value="" placeholder="GROUP" maxlength="20" />
+          </div>
+
+          <div class="field-group">
+            <label for="input-section">Section</label>
+            <input id="input-section" name="section" type="text" value="" placeholder="SECTION" maxlength="20" />
+          </div>
+        </div>
+
+        <div class="form-actions-secondary">
+          <button type="button" id="btn-reset" class="btn btn-ghost">
+            Reset to Defaults
+          </button>
+        </div>
+      </form>
+
+      <div class="export-bar">
+        <button type="button" id="btn-download-pdf" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Download PDF</span>
+        </button>
+
+        <button type="button" id="btn-print" class="btn btn-secondary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span>Print</span>
+        </button>
+      </div>
+
+      <p class="editor-note">
+        University header, logo, lab title, department, and page layout are locked to the official A1 horizontal
+        template.
+      </p>
+      <div id="status-message" class="status-message" role="status" aria-live="polite"></div>
+    </aside>
+
+    <!-- Right Panel: Live Scaled A1 Landscape Preview -->
+    <main class="preview-panel" aria-label="Live A1 Landscape Cover Page Preview">
+      <div class="preview-toolbar">
+        <span class="preview-label">Live A1 Horizontal Preview (841mm &times; 594mm)</span>
+        <span id="preview-zoom-pill" class="preview-zoom-pill">25%</span>
+      </div>
+
+      <div id="preview-viewport" class="preview-viewport">
+        <div id="a1-scale-wrapper" class="a1-scale-wrapper">
+          <!-- Fixed 841mm x 594mm A1 Landscape Cover Page Sheet -->
+          <section id="a1-sheet" class="a1-sheet" aria-label="A1 Horizontal Cover Page Sheet">
+            <div class="a1-border-frame">
+              <!-- Top Section (Locked) -->
+              <header class="cover-top locked-element">
+                <p class="cover-college">ODISHA UNIVERSITY OF TECHNOLOGY AND RESEARCH</p>
+                <p class="cover-campus">TECHNO CAMPUS, GHATIKIA, BHUBANESWAR</p>
+              </header>
+
+              <!-- Middle-Upper Section: Locked Circular OUTR Logo (Strict 68mm x 68mm) -->
+              <div class="cover-logo-wrap locked-element">
+                <img id="cover-logo" class="cover-logo" src="logo.jpg"
+                  alt="Odisha University of Technology and Research Logo" draggable="false" />
+              </div>
+
+              <!-- Middle Section: Locked Lab Title -->
+              <div class="cover-lab-wrap locked-element">
+                <h2 class="cover-lab-title">ENGINEERING GRAPHICS AND DESIGN LAB</h2>
+              </div>
+
+              <!-- Bottom Section: Two Balanced Columns -->
+              <div class="cover-bottom">
+                <div class="cover-col cover-col-left">
+                  <p class="col-heading locked-element">Submitted To:</p>
+                  <p id="preview-teacher" class="teacher-name" hidden></p>
+                  <p class="department-name locked-element">SCHOOL OF MECHANICAL SCIENCES</p>
+                </div>
+
+                <div class="cover-col cover-col-right">
+                  <p class="col-heading locked-element">Submitted By:</p>
+                  <div class="student-details">
+                    <div class="detail-line">
+                      <span class="detail-label locked-element">Name:</span>
+                      <span id="preview-name" class="detail-value"></span>
+                    </div>
+                    <div class="detail-line">
+                      <span class="detail-label locked-element">Registration No.:</span>
+                      <span id="preview-regno" class="detail-value"></span>
+                    </div>
+                    <div class="detail-line">
+                      <span class="detail-label locked-element">Branch:</span>
+                      <span id="preview-branch" class="detail-value"></span>
+                    </div>
+                    <div class="detail-line">
+                      <span class="detail-label locked-element">Semester:</span>
+                      <span id="preview-semester" class="detail-value"></span>
+                    </div>
+                    <div id="row-section" class="detail-line" hidden>
+                      <span class="detail-label locked-element">Section:</span>
+                      <span id="preview-section" class="detail-value"></span>
+                    </div>
+                    <div id="row-group" class="detail-line" hidden>
+                      <span class="detail-label locked-element">Group:</span>
+                      <span id="preview-group" class="detail-value"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+
+</html>

@@ -1,0 +1,627 @@
+/* ==========================================================================
+   EGDL Cover Page Generator — UI & Locked A1 Academic Template Styles
+   ========================================================================== */
+
+:root {
+  --ui-bg: linear-gradient(145deg, #09231f 0%, #113b33 52%, #0b2a24 100%);
+  --ui-surface: rgba(8, 28, 24, 0.74);
+  --ui-border: rgba(255, 255, 255, 0.14);
+  --ui-border-strong: rgba(255, 255, 255, 0.26);
+  --ui-text: #f0fdf9;
+  --ui-muted: #cce7df;
+  --ui-accent: #10b981;
+  --ui-accent-hover: #059669;
+  --ui-focus: rgba(52, 211, 153, 0.26);
+  --ui-radius: 8px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--ui-bg);
+  background-attachment: fixed;
+  color: var(--ui-text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Split-screen Desktop Layout */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* Left Form Panel */
+.editor-panel {
+  width: 390px;
+  flex-shrink: 0;
+  background: var(--ui-surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--ui-text);
+  border-right: 1px solid var(--ui-border);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  position: sticky;
+  top: 0;
+  max-height: 100vh;
+  overflow-y: auto;
+}
+
+.editor-header {
+  border-bottom: 1px solid var(--ui-border);
+  padding-bottom: 10px;
+}
+
+.editor-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(110, 231, 183, 0.38);
+  border-radius: 999px;
+  padding: 2px 9px;
+  margin-bottom: 6px;
+}
+
+.editor-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+}
+
+.editor-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: var(--ui-muted);
+}
+
+.editor-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field-group label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #ecfdf5;
+}
+
+.label-hint {
+  font-weight: 400;
+  color: #a7d7c9;
+}
+
+.field-group input,
+.field-group select {
+  width: 100%;
+  height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius);
+  font-family: inherit;
+  font-size: 0.88rem;
+  color: #ffffff;
+  background: rgba(5, 18, 15, 0.58);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.field-group input::placeholder {
+  color: rgba(226, 245, 239, 0.58);
+  opacity: 1;
+}
+
+.field-group select.is-placeholder {
+  color: rgba(226, 245, 239, 0.58);
+}
+
+.field-group select option {
+  background: #0d2f28;
+  color: #ffffff;
+}
+
+.field-group input:focus,
+.field-group select:focus {
+  outline: none;
+  background: rgba(5, 18, 15, 0.82);
+  border-color: #34d399;
+  box-shadow: 0 0 0 3px var(--ui-focus);
+}
+
+/* Custom Combobox for Branch (Text Input + Dropdown Suggestions) */
+.combobox {
+  position: relative;
+}
+
+.combobox input {
+  padding-right: 36px;
+}
+
+.combobox-toggle {
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  bottom: 1px;
+  width: 34px;
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0 calc(var(--ui-radius) - 1px) calc(var(--ui-radius) - 1px) 0;
+}
+
+.combobox-toggle:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.combobox-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 30;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: #0d2f28;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  max-height: 210px;
+  overflow-y: auto;
+}
+
+.combobox-option {
+  padding: 7px 10px;
+  font-size: 0.82rem;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #e2f5ef;
+}
+
+.combobox-option:hover,
+.combobox-option[aria-selected="true"] {
+  background: rgba(16, 185, 129, 0.3);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.form-actions-secondary {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 2px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: var(--ui-radius);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.btn-primary {
+  background: var(--ui-accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--ui-accent-hover);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border-color: var(--ui-border-strong);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.btn-ghost {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 0.78rem;
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  border-color: var(--ui-border-strong);
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.export-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ui-border);
+}
+
+.editor-note {
+  margin: 0;
+  font-size: 0.74rem;
+  color: #a7d7c9;
+  line-height: 1.38;
+}
+
+.status-message {
+  min-height: 16px;
+  font-size: 0.78rem;
+  color: #6ee7b7;
+  font-weight: 600;
+}
+
+/* Right Preview Panel */
+.preview-panel {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 24px 28px;
+  align-items: center;
+  overflow-x: clip;
+}
+
+.preview-toolbar {
+  width: 100%;
+  max-width: 860px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.preview-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #f1f5f9;
+  letter-spacing: 0.01em;
+}
+
+.preview-zoom-pill {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.preview-viewport {
+  width: 100%;
+  max-width: 100%;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: visible;
+}
+
+.a1-scale-wrapper {
+  position: relative;
+  /* Width and height are synchronized via JS to match CSS transform scale */
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Fixed A1 Horizontal / Landscape Cover Page Sheet (841mm x 594mm)
+   ========================================================================== */
+
+.a1-sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 841mm;
+  height: 594mm;
+  background: #ffffff;
+  color: #000000;
+  padding: 24mm;
+  box-sizing: border-box;
+  font-family: Arial, Calibri, "Segoe UI", Helvetica, sans-serif;
+  transform-origin: top left;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.42), 0 4px 12px rgba(0, 0, 0, 0.24);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+}
+
+.locked-element {
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+}
+
+.a1-border-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 2.2pt solid #000000;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* Top Section: y = 81.5mm (university), y = 115.1mm (campus) from page top */
+.cover-top {
+  position: absolute;
+  top: 57.5mm;
+  left: 16mm;
+  right: 16mm;
+  text-align: center;
+}
+
+.cover-college {
+  margin: 0;
+  font-size: 72.4pt;
+  font-weight: 700;
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: #000000;
+}
+
+.cover-campus {
+  margin: 4mm 0 0;
+  font-size: 62.1pt;
+  font-weight: 700;
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: #000000;
+}
+
+/* Middle-Upper Section: Locked Circular Logo at y = 157.2mm (120mm x 123.5mm) */
+.cover-logo-wrap {
+  position: absolute;
+  top: 133.2mm;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.cover-logo {
+  width: 120mm;
+  height: 123.5mm;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+}
+
+/* Middle Section: Locked Lab Title at y = 297.0mm */
+.cover-lab-wrap {
+  position: absolute;
+  top: 273mm;
+  left: 16mm;
+  right: 16mm;
+  text-align: center;
+}
+
+.cover-lab-title {
+  margin: 0;
+  font-size: 62.1pt;
+  font-weight: 700;
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: #000000;
+}
+
+/* Bottom Section: Exact left (x=104.7mm) & right (x=492.2mm) columns */
+.cover-bottom {
+  position: absolute;
+  top: 330.7mm;
+  left: 80.4mm;
+  right: 12mm;
+  display: grid;
+  grid-template-columns: 368mm 1fr;
+  column-gap: 19.5mm;
+  align-items: start;
+}
+
+.cover-col {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.col-heading {
+  margin: 0 0 8mm;
+  font-size: 51.9pt;
+  font-weight: 700;
+  line-height: 1.18;
+  color: #000000;
+}
+
+.teacher-name {
+  margin: 0;
+  font-size: 46.6pt;
+  font-weight: 400;
+  line-height: 1.24;
+  text-transform: uppercase;
+  color: #000000;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.department-name {
+  margin: 5.5mm 0 0;
+  font-size: 46.6pt;
+  font-weight: 400;
+  line-height: 1.24;
+  text-transform: uppercase;
+  color: #000000;
+}
+
+.student-details {
+  display: flex;
+  flex-direction: column;
+  gap: 5.2mm;
+}
+
+.detail-line {
+  font-size: 46.6pt;
+  font-weight: 400;
+  line-height: 1.22;
+  color: #000000;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.detail-value sup {
+  font-size: 0.64em;
+  vertical-align: super;
+  line-height: 0;
+}
+
+.detail-line[hidden] {
+  display: none;
+}
+
+.detail-label {
+  font-weight: 400;
+}
+
+.detail-value {
+  font-weight: 400;
+}
+
+/* ==========================================================================
+   Responsive Mobile & Tablet Layout
+   ========================================================================== */
+
+@media (max-width: 960px) {
+  .app-shell {
+    flex-direction: column;
+  }
+
+  .editor-panel {
+    width: 100%;
+    position: static;
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid var(--ui-border);
+    padding: 18px 16px;
+  }
+
+  .preview-panel {
+    padding: 16px 12px 28px;
+  }
+
+  .preview-toolbar {
+    max-width: 100%;
+  }
+}
+
+/* ==========================================================================
+   Print Stylesheet — Exact Full-Size Single-Page A1 Horizontal Output
+   ========================================================================== */
+
+@page {
+  size: 841mm 594mm;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    width: 841mm;
+    height: 594mm;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    background-image: none !important;
+    overflow: hidden !important;
+  }
+
+  .editor-panel,
+  .preview-toolbar {
+    display: none !important;
+  }
+
+  .app-shell,
+  .preview-panel,
+  .preview-viewport,
+  .a1-scale-wrapper {
+    display: block !important;
+    width: 841mm !important;
+    height: 594mm !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    overflow: hidden !important;
+  }
+
+  .a1-sheet {
+    position: static !important;
+    transform: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    width: 841mm !important;
+    height: 594mm !important;
+    page-break-after: avoid;
+    break-after: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
