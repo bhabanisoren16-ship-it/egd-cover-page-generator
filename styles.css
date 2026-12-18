@@ -99,13 +99,15 @@ body {
 }
 
 .field-group label {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #f1f5f9;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #f8fafc;
 }
 
 .label-hint {
-  font-weight: 400;
+  font-weight: 600;
   color: #94a3b8;
 }
 
