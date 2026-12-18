@@ -58,17 +58,23 @@
 
         <div class="field-group">
           <label for="input-semester">Semester</label>
-          <select id="input-semester" name="semester" class="is-placeholder">
-            <option value="" selected hidden>SEM</option>
-            <option value="1st">1st</option>
-            <option value="2nd">2nd</option>
-            <option value="3rd">3rd</option>
-            <option value="4th">4th</option>
-            <option value="5th">5th</option>
-            <option value="6th">6th</option>
-            <option value="7th">7th</option>
-            <option value="8th">8th</option>
-          </select>
+          <div class="select-wrap">
+            <select id="input-semester" name="semester" class="is-placeholder">
+              <option value="" selected hidden>SEM</option>
+              <option value="1st">1st</option>
+              <option value="2nd">2nd</option>
+              <option value="3rd">3rd</option>
+              <option value="4th">4th</option>
+              <option value="5th">5th</option>
+              <option value="6th">6th</option>
+              <option value="7th">7th</option>
+              <option value="8th">8th</option>
+            </select>
+            <svg class="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
         </div>
 
         <div class="field-row">
@@ -81,17 +87,6 @@
             <label for="input-section">Section</label>
             <input id="input-section" name="section" type="text" value="" placeholder="SECTION" maxlength="20" />
           </div>
-        </div>
-
-        <div class="form-actions-secondary">
-          <button type="button" id="btn-reset" class="btn btn-ghost" aria-label="Reset to Defaults"
-            title="Reset to Defaults">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
-              <path d="M3 3v5h5"></path>
-            </svg>
-          </button>
         </div>
       </form>
 
@@ -114,6 +109,15 @@
             <rect x="6" y="14" width="12" height="8"></rect>
           </svg>
           <span>Print</span>
+        </button>
+
+        <button type="button" id="btn-reset" class="btn btn-ghost" aria-label="Reset to Defaults"
+          title="Reset to Defaults">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
         </button>
       </div>
 
