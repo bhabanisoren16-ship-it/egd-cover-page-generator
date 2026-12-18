@@ -53,7 +53,6 @@
   const previewViewport = document.getElementById("preview-viewport");
   const scaleWrapper = document.getElementById("a1-scale-wrapper");
   const a1Sheet = document.getElementById("a1-sheet");
-  const zoomPill = document.getElementById("preview-zoom-pill");
 
   const resetBtn = document.getElementById("btn-reset");
   const downloadPdfBtn = document.getElementById("btn-download-pdf");
@@ -277,7 +276,7 @@
     let scale = availableWidth / sheetWidth;
 
     if (window.innerWidth > 960) {
-      const availableHeight = Math.max(360, window.innerHeight - 96);
+      const availableHeight = Math.max(360, window.innerHeight - 52);
       scale = Math.min(scale, availableHeight / sheetHeight);
     }
 
@@ -286,10 +285,6 @@
     a1Sheet.style.transform = `scale(${scale})`;
     scaleWrapper.style.width = `${Math.round(sheetWidth * scale)}px`;
     scaleWrapper.style.height = `${Math.round(sheetHeight * scale)}px`;
-
-    if (zoomPill) {
-      zoomPill.textContent = `${Math.round(scale * 100)}%`;
-    }
   }
 
   // Export to Single-Page A1 Horizontal PDF (841mm x 594mm)

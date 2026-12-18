@@ -65,20 +65,6 @@ body {
   padding-bottom: 10px;
 }
 
-.editor-badge {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #6ee7b7;
-  background: rgba(16, 185, 129, 0.16);
-  border: 1px solid rgba(110, 231, 183, 0.38);
-  border-radius: 999px;
-  padding: 2px 9px;
-  margin-bottom: 6px;
-}
-
 .editor-title {
   margin: 0;
   font-size: 1.15rem;
@@ -317,35 +303,10 @@ body {
   background: transparent;
   display: flex;
   flex-direction: column;
-  padding: 18px 24px 28px;
+  padding: 24px;
   align-items: center;
+  justify-content: center;
   overflow-x: clip;
-}
-
-.preview-toolbar {
-  width: 100%;
-  max-width: 860px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
-}
-
-.preview-label {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #f1f5f9;
-  letter-spacing: 0.01em;
-}
-
-.preview-zoom-pill {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: 999px;
-  padding: 2px 10px;
 }
 
 .preview-viewport {
@@ -354,7 +315,7 @@ body {
   flex: 1;
   display: flex;
   justify-content: center;
-  align-items: flex-start;
+  align-items: center;
   overflow: visible;
 }
 
@@ -593,8 +554,7 @@ body {
     overflow: hidden !important;
   }
 
-  .editor-panel,
-  .preview-toolbar {
+  .editor-panel {
     display: none !important;
   }
 
