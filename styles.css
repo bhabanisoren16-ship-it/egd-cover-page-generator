@@ -3,15 +3,18 @@
    ========================================================================== */
 
 :root {
-  --ui-bg: linear-gradient(145deg, #09231f 0%, #113b33 52%, #0b2a24 100%);
-  --ui-surface: rgba(8, 28, 24, 0.74);
-  --ui-border: rgba(255, 255, 255, 0.14);
-  --ui-border-strong: rgba(255, 255, 255, 0.26);
-  --ui-text: #f0fdf9;
-  --ui-muted: #cce7df;
-  --ui-accent: #10b981;
-  --ui-accent-hover: #059669;
-  --ui-focus: rgba(52, 211, 153, 0.26);
+  --ui-bg:
+    radial-gradient(circle at 84% 16%, rgba(99, 102, 241, 0.24) 0%, transparent 46%),
+    radial-gradient(circle at 24% 88%, rgba(236, 72, 153, 0.15) 0%, transparent 48%),
+    linear-gradient(145deg, #0f111d 0%, #171a2e 52%, #1e1930 100%);
+  --ui-surface: rgba(15, 17, 29, 0.72);
+  --ui-border: rgba(255, 255, 255, 0.12);
+  --ui-border-strong: rgba(255, 255, 255, 0.22);
+  --ui-text: #f8fafc;
+  --ui-muted: #cbd5e1;
+  --ui-accent: #6366f1;
+  --ui-accent-hover: #4f46e5;
+  --ui-focus: rgba(129, 140, 248, 0.28);
   --ui-radius: 8px;
 }
 
@@ -100,12 +103,12 @@ body {
 .field-group label {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #ecfdf5;
+  color: #f1f5f9;
 }
 
 .label-hint {
   font-weight: 400;
-  color: #a7d7c9;
+  color: #94a3b8;
 }
 
 .field-group input,
@@ -118,29 +121,29 @@ body {
   font-family: inherit;
   font-size: 0.88rem;
   color: #ffffff;
-  background: rgba(5, 18, 15, 0.58);
+  background: rgba(10, 12, 22, 0.58);
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
 .field-group input::placeholder {
-  color: rgba(226, 245, 239, 0.58);
+  color: rgba(226, 232, 240, 0.55);
   opacity: 1;
 }
 
 .field-group select.is-placeholder {
-  color: rgba(226, 245, 239, 0.58);
+  color: rgba(226, 232, 240, 0.55);
 }
 
 .field-group select option {
-  background: #0d2f28;
+  background: #171a2e;
   color: #ffffff;
 }
 
 .field-group input:focus,
 .field-group select:focus {
   outline: none;
-  background: rgba(5, 18, 15, 0.82);
-  border-color: #34d399;
+  background: rgba(10, 12, 22, 0.82);
+  border-color: #818cf8;
   box-shadow: 0 0 0 3px var(--ui-focus);
 }
 
@@ -183,10 +186,10 @@ body {
   margin: 0;
   padding: 4px;
   list-style: none;
-  background: #0d2f28;
+  background: #171a2e;
   border: 1px solid var(--ui-border-strong);
   border-radius: var(--ui-radius);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
   max-height: 210px;
   overflow-y: auto;
 }
@@ -196,12 +199,12 @@ body {
   font-size: 0.82rem;
   border-radius: 6px;
   cursor: pointer;
-  color: #e2f5ef;
+  color: #e2e8f0;
 }
 
 .combobox-option:hover,
 .combobox-option[aria-selected="true"] {
-  background: rgba(16, 185, 129, 0.3);
+  background: rgba(99, 102, 241, 0.3);
   color: #ffffff;
   font-weight: 600;
 }
@@ -239,13 +242,13 @@ body {
 }
 
 .btn-primary {
-  background: var(--ui-accent);
+  background: linear-gradient(135deg, #6366f1 0%, #7c3aed 100%);
   color: #ffffff;
   font-weight: 600;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--ui-accent-hover);
+  background: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%);
 }
 
 .btn-secondary {
@@ -284,14 +287,14 @@ body {
 .editor-note {
   margin: 0;
   font-size: 0.74rem;
-  color: #a7d7c9;
+  color: #94a3b8;
   line-height: 1.38;
 }
 
 .status-message {
   min-height: 16px;
   font-size: 0.78rem;
-  color: #6ee7b7;
+  color: #a5b4fc;
   font-weight: 600;
 }
 

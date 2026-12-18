@@ -64,7 +64,7 @@
   function setStatus(message, isError = false) {
     if (!statusEl) return;
     statusEl.textContent = message;
-    statusEl.style.color = isError ? "#fca5a5" : "#6ee7b7";
+    statusEl.style.color = isError ? "#fca5a5" : "#a5b4fc";
     if (statusTimer) clearTimeout(statusTimer);
     if (message) {
       statusTimer = setTimeout(() => {
