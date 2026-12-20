@@ -336,6 +336,8 @@ body {
   display: flex;
   padding: 8px;
   overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
 }
 
 .a1-scale-wrapper {
@@ -622,7 +624,7 @@ body {
 
   .preview-panel {
     height: auto;
-    overflow: visible;
+    overflow: hidden;
     padding: 20px 12px max(32px, env(safe-area-inset-bottom));
     justify-content: flex-start;
     align-items: center;
@@ -630,9 +632,13 @@ body {
   }
 
   .preview-viewport {
-    overflow-x: auto;
-    overflow-y: visible;
-    padding: 4px;
+    width: 100%;
+    max-width: 100%;
+    flex: none;
+    aspect-ratio: 841 / 594;
+    max-height: 68vh;
+    overflow: auto;
+    padding: 6px;
   }
 
   .zoom-controls {

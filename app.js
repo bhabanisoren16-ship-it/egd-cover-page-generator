@@ -450,6 +450,61 @@
     });
   }
 
+  // Keep trackpad pinch / Ctrl+wheel and 2-finger pinch inside preview scoped to the sheet only
+  if (previewViewport) {
+    previewViewport.addEventListener(
+      "wheel",
+      (e) => {
+        if (!e.ctrlKey && !e.metaKey) return;
+        e.preventDefault();
+        const base = manualZoom !== null ? manualZoom : currentScale;
+        const delta = e.deltaY < 0 ? 0.05 : -0.05;
+        manualZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round((base + delta) * 100) / 100));
+        updatePreviewScale();
+      },
+      { passive: false }
+    );
+
+    let pinchStartDist = 0;
+    let pinchStartZoom = 0;
+
+    const getTouchDistance = (touches) => {
+      const dx = touches[0].clientX - touches[1].clientX;
+      const dy = touches[0].clientY - touches[1].clientY;
+      return Math.hypot(dx, dy);
+    };
+
+    previewViewport.addEventListener(
+      "touchstart",
+      (e) => {
+        if (e.touches.length === 2) {
+          pinchStartDist = getTouchDistance(e.touches);
+          pinchStartZoom = manualZoom !== null ? manualZoom : currentScale;
+        }
+      },
+      { passive: true }
+    );
+
+    previewViewport.addEventListener(
+      "touchmove",
+      (e) => {
+        if (e.touches.length === 2 && pinchStartDist > 0) {
+          e.preventDefault();
+          const ratio = getTouchDistance(e.touches) / pinchStartDist;
+          manualZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(pinchStartZoom * ratio * 100) / 100));
+          updatePreviewScale();
+        }
+      },
+      { passive: false }
+    );
+
+    previewViewport.addEventListener("touchend", (e) => {
+      if (e.touches.length < 2) {
+        pinchStartDist = 0;
+      }
+    });
+  }
+
   window.addEventListener("resize", updatePreviewScale);
   if (typeof ResizeObserver === "function" && previewViewport) {
     const ro = new ResizeObserver(updatePreviewScale);
