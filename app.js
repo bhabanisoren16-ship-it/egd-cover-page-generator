@@ -50,6 +50,7 @@
   const previewGroup = document.getElementById("preview-group");
 
   const coverLogo = document.getElementById("cover-logo");
+  const previewPanel = document.querySelector(".preview-panel");
   const previewViewport = document.getElementById("preview-viewport");
   const scaleWrapper = document.getElementById("a1-scale-wrapper");
   const a1Sheet = document.getElementById("a1-sheet");
@@ -296,6 +297,31 @@
     if (zoomInBtn) {
       zoomInBtn.disabled = currentScale >= MAX_ZOOM - 0.005;
     }
+    if (previewViewport) {
+      const pannable = previewViewport.scrollWidth > previewViewport.clientWidth + 2 ||
+        previewViewport.scrollHeight > previewViewport.clientHeight + 2;
+      previewViewport.classList.toggle("is-pannable", pannable);
+    }
+  }
+
+  function applyZoomKeepCenter(nextScale) {
+    if (!previewViewport || !a1Sheet || !scaleWrapper) return;
+    const prevWidth = previewViewport.scrollWidth;
+    const prevHeight = previewViewport.scrollHeight;
+    const centerXRatio = prevWidth > 0
+      ? (previewViewport.scrollLeft + previewViewport.clientWidth / 2) / prevWidth
+      : 0.5;
+    const centerYRatio = prevHeight > 0
+      ? (previewViewport.scrollTop + previewViewport.clientHeight / 2) / prevHeight
+      : 0.5;
+
+    manualZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, nextScale));
+    updatePreviewScale();
+
+    const newWidth = previewViewport.scrollWidth;
+    const newHeight = previewViewport.scrollHeight;
+    previewViewport.scrollLeft = Math.max(0, centerXRatio * newWidth - previewViewport.clientWidth / 2);
+    previewViewport.scrollTop = Math.max(0, centerYRatio * newHeight - previewViewport.clientHeight / 2);
   }
 
   function updatePreviewScale() {
@@ -425,18 +451,16 @@
   if (zoomInBtn) {
     zoomInBtn.addEventListener("click", () => {
       const base = manualZoom !== null ? manualZoom : currentScale;
-      const next = Math.min(MAX_ZOOM, Math.ceil((base + 0.04) * 10) / 10);
-      manualZoom = Math.max(base + 0.05 > MAX_ZOOM ? MAX_ZOOM : next, MIN_ZOOM);
-      updatePreviewScale();
+      const next = Math.min(MAX_ZOOM, Math.ceil((base + 0.01) * 10) / 10);
+      applyZoomKeepCenter(next);
     });
   }
 
   if (zoomOutBtn) {
     zoomOutBtn.addEventListener("click", () => {
       const base = manualZoom !== null ? manualZoom : currentScale;
-      const next = Math.max(MIN_ZOOM, Math.floor((base - 0.04) * 10) / 10);
-      manualZoom = Math.min(base - 0.05 < MIN_ZOOM ? MIN_ZOOM : next, MAX_ZOOM);
-      updatePreviewScale();
+      const next = Math.max(MIN_ZOOM, Math.floor((base - 0.01) * 10) / 10);
+      applyZoomKeepCenter(next);
     });
   }
 
@@ -450,17 +474,17 @@
     });
   }
 
-  // Keep trackpad pinch / Ctrl+wheel and 2-finger pinch inside preview scoped to the sheet only
-  if (previewViewport) {
-    previewViewport.addEventListener(
+  // Keep trackpad pinch / Ctrl+wheel and touch pinch scoped strictly to the white preview sheet
+  const zoomTarget = previewPanel || previewViewport;
+  if (zoomTarget) {
+    zoomTarget.addEventListener(
       "wheel",
       (e) => {
         if (!e.ctrlKey && !e.metaKey) return;
         e.preventDefault();
         const base = manualZoom !== null ? manualZoom : currentScale;
         const delta = e.deltaY < 0 ? 0.05 : -0.05;
-        manualZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round((base + delta) * 100) / 100));
-        updatePreviewScale();
+        applyZoomKeepCenter(Math.round((base + delta) * 100) / 100);
       },
       { passive: false }
     );
@@ -474,7 +498,7 @@
       return Math.hypot(dx, dy);
     };
 
-    previewViewport.addEventListener(
+    zoomTarget.addEventListener(
       "touchstart",
       (e) => {
         if (e.touches.length === 2) {
@@ -485,23 +509,57 @@
       { passive: true }
     );
 
-    previewViewport.addEventListener(
+    zoomTarget.addEventListener(
       "touchmove",
       (e) => {
         if (e.touches.length === 2 && pinchStartDist > 0) {
           e.preventDefault();
           const ratio = getTouchDistance(e.touches) / pinchStartDist;
-          manualZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(pinchStartZoom * ratio * 100) / 100));
-          updatePreviewScale();
+          applyZoomKeepCenter(Math.round(pinchStartZoom * ratio * 100) / 100);
         }
       },
       { passive: false }
     );
 
-    previewViewport.addEventListener("touchend", (e) => {
+    zoomTarget.addEventListener("touchend", (e) => {
       if (e.touches.length < 2) {
         pinchStartDist = 0;
       }
+    });
+
+    // Safari gesture events (prevent whole-page pinch zoom)
+    zoomTarget.addEventListener("gesturestart", (e) => e.preventDefault());
+    zoomTarget.addEventListener("gesturechange", (e) => e.preventDefault());
+  }
+
+  // Click-and-drag panning inside preview viewport when zoomed in
+  if (previewViewport) {
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let scrollStartX = 0;
+    let scrollStartY = 0;
+
+    previewViewport.addEventListener("mousedown", (e) => {
+      if (e.button !== 0 || !previewViewport.classList.contains("is-pannable")) return;
+      isDragging = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      scrollStartX = previewViewport.scrollLeft;
+      scrollStartY = previewViewport.scrollTop;
+      previewViewport.classList.add("is-panning");
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!isDragging) return;
+      previewViewport.scrollLeft = scrollStartX - (e.clientX - dragStartX);
+      previewViewport.scrollTop = scrollStartY - (e.clientY - dragStartY);
+    });
+
+    window.addEventListener("mouseup", () => {
+      if (!isDragging) return;
+      isDragging = false;
+      previewViewport.classList.remove("is-panning");
     });
   }
 

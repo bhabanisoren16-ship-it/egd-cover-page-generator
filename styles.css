@@ -332,12 +332,46 @@ body {
   width: 100%;
   max-width: 100%;
   flex: 1;
+  min-width: 0;
   min-height: 0;
   display: flex;
-  padding: 8px;
+  padding: 12px;
   overflow: auto;
   overscroll-behavior: contain;
   touch-action: pan-x pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+}
+
+.preview-viewport.is-pannable {
+  cursor: grab;
+}
+
+.preview-viewport.is-panning {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.preview-viewport::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.preview-viewport::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.preview-viewport::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.26);
+  border-radius: 999px;
+}
+
+.preview-viewport::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.preview-viewport::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 .a1-scale-wrapper {
