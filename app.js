@@ -628,6 +628,26 @@
     });
   }
 
+  function sanitizeFileSegment(text) {
+    return normalizeWinAnsiText(text)
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Za-z0-9_-]+/g, "_")
+      .replace(/^_+|_+$/g, "");
+  }
+
+  function buildPdfFileName() {
+    const rawName = normalizeWinAnsiText(nameInput.value).trim();
+    const firstWord = rawName ? rawName.split(/\s+/)[0] : "";
+    const firstName = sanitizeFileSegment(firstWord);
+    const subject = sanitizeFileSegment(subjectInput.value);
+
+    if (firstName && subject) return `${firstName}_${subject}.pdf`;
+    if (firstName) return `${firstName}_Cover.pdf`;
+    if (subject) return `${subject}_Cover.pdf`;
+    return "Cover_Page.pdf";
+  }
+
   function triggerPdfDownload(pdf, fileName) {
     if (typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
       const pdfBlob = pdf.output("blob");
@@ -728,9 +748,7 @@
         buildVectorPdf(pdf);
       }
 
-      const rawRegNo = regNoInput.value.trim().toUpperCase();
-      const safeRegNo = rawRegNo.replace(/[^A-Za-z0-9_-]/g, "") || "Student";
-      const fileName = `EGDL_Cover_${safeRegNo}.pdf`;
+      const fileName = buildPdfFileName();
 
       triggerPdfDownload(pdf, fileName);
       setStatus(`Downloaded ${fileName}`);
