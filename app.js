@@ -310,11 +310,11 @@
     const styles = getComputedStyle(previewViewport);
     const padX = (parseFloat(styles.paddingLeft) || 0) + (parseFloat(styles.paddingRight) || 0);
     const padY = (parseFloat(styles.paddingTop) || 0) + (parseFloat(styles.paddingBottom) || 0);
-    const availableWidth = Math.max(120, previewViewport.clientWidth - padX);
+    const availableWidth = Math.max(120, previewViewport.clientWidth - padX - 1);
     let scale = availableWidth / sheetWidth;
 
     if (previewViewport.clientHeight > 0) {
-      const availableHeight = Math.max(120, previewViewport.clientHeight - padY);
+      const availableHeight = Math.max(120, previewViewport.clientHeight - padY - 1);
       scale = Math.min(scale, availableHeight / sheetHeight);
     }
 
@@ -375,8 +375,12 @@
 
     currentScale = scale;
     a1Sheet.style.transform = `scale(${scale})`;
-    scaleWrapper.style.width = `${Math.round(sheetWidth * scale)}px`;
-    scaleWrapper.style.height = `${Math.round(sheetHeight * scale)}px`;
+    scaleWrapper.style.width = `${Math.floor(sheetWidth * scale)}px`;
+    scaleWrapper.style.height = `${Math.floor(sheetHeight * scale)}px`;
+    if (manualZoom === null) {
+      previewViewport.scrollLeft = 0;
+      previewViewport.scrollTop = 0;
+    }
     updateZoomUi();
   }
 
@@ -837,6 +841,12 @@
   }
 
   window.addEventListener("resize", updatePreviewScale);
+  window.addEventListener("orientationchange", () => {
+    setTimeout(updatePreviewScale, 120);
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", updatePreviewScale);
+  }
   if (typeof ResizeObserver === "function" && previewViewport) {
     const ro = new ResizeObserver(updatePreviewScale);
     ro.observe(previewViewport);
