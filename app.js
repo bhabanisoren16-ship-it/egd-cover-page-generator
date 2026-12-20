@@ -656,7 +656,7 @@
   if (zoomInBtn) {
     zoomInBtn.addEventListener("click", () => {
       const base = manualZoom !== null ? manualZoom : currentScale;
-      const next = Math.min(MAX_ZOOM, Math.ceil((base + 0.01) * 10) / 10);
+      const next = Math.min(MAX_ZOOM, Math.ceil((base + 0.005) * 20) / 20);
       applyZoomKeepCenter(next);
     });
   }
@@ -664,7 +664,7 @@
   if (zoomOutBtn) {
     zoomOutBtn.addEventListener("click", () => {
       const base = manualZoom !== null ? manualZoom : currentScale;
-      const next = Math.max(MIN_ZOOM, Math.floor((base - 0.01) * 10) / 10);
+      const next = Math.max(MIN_ZOOM, Math.floor((base - 0.005) * 20) / 20);
       applyZoomKeepCenter(next);
     });
   }
@@ -682,14 +682,23 @@
   // Keep trackpad pinch / Ctrl+wheel and touch pinch scoped strictly to the white preview sheet
   const zoomTarget = previewPanel || previewViewport;
   if (zoomTarget) {
+    const WHEEL_ZOOM_SENSITIVITY = 0.0018;
+    const WHEEL_ZOOM_MAX_STEP = 0.04;
+    const TOUCH_PINCH_DAMPING = 0.55;
+
     zoomTarget.addEventListener(
       "wheel",
       (e) => {
         if (!e.ctrlKey && !e.metaKey) return;
         e.preventDefault();
         const base = manualZoom !== null ? manualZoom : currentScale;
-        const delta = e.deltaY < 0 ? 0.05 : -0.05;
-        applyZoomKeepCenter(Math.round((base + delta) * 100) / 100);
+        const normalizedDelta =
+          e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+        const step = Math.max(
+          -WHEEL_ZOOM_MAX_STEP,
+          Math.min(WHEEL_ZOOM_MAX_STEP, -normalizedDelta * WHEEL_ZOOM_SENSITIVITY)
+        );
+        applyZoomKeepCenter(base * Math.exp(step));
       },
       { passive: false }
     );
@@ -720,7 +729,8 @@
         if (e.touches.length === 2 && pinchStartDist > 0) {
           e.preventDefault();
           const ratio = getTouchDistance(e.touches) / pinchStartDist;
-          applyZoomKeepCenter(Math.round(pinchStartZoom * ratio * 100) / 100);
+          const dampedRatio = Math.max(0.1, 1 + (ratio - 1) * TOUCH_PINCH_DAMPING);
+          applyZoomKeepCenter(pinchStartZoom * dampedRatio);
         }
       },
       { passive: false }
