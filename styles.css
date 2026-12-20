@@ -110,11 +110,11 @@ body {
 .field-group select {
   width: 100%;
   height: 36px;
-  padding: 0 12px;
+  padding: 0 10px;
   border: 1px solid var(--ui-border-strong);
   border-radius: var(--ui-radius);
   font-family: inherit;
-  font-size: 0.88rem;
+  font-size: 0.8rem;
   color: #ffffff;
   background: rgba(10, 12, 22, 0.58);
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
