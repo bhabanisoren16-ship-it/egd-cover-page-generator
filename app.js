@@ -433,23 +433,69 @@
     return null;
   }
 
-  function buildVectorPdf(pdf) {
+  let carlitoFontCache = null;
+  let carlitoFontPromise = null;
+
+  function arrayBufferToBase64(buffer) {
+    const bytes = new Uint8Array(buffer);
+    const chunks = [];
+    const CHUNK = 0x8000;
+    for (let i = 0; i < bytes.length; i += CHUNK) {
+      chunks.push(String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK)));
+    }
+    return btoa(chunks.join(""));
+  }
+
+  function loadCarlitoFonts() {
+    if (carlitoFontCache) return Promise.resolve(carlitoFontCache);
+    if (carlitoFontPromise) return carlitoFontPromise;
+    carlitoFontPromise = Promise.all([
+      fetch("vendor/fonts/Carlito-Regular.ttf").then((r) => {
+        if (!r.ok) throw new Error(`Font fetch failed: ${r.status}`);
+        return r.arrayBuffer();
+      }),
+      fetch("vendor/fonts/Carlito-Bold.ttf").then((r) => {
+        if (!r.ok) throw new Error(`Font fetch failed: ${r.status}`);
+        return r.arrayBuffer();
+      })
+    ])
+      .then(([regBuf, boldBuf]) => {
+        carlitoFontCache = {
+          regular: arrayBufferToBase64(regBuf),
+          bold: arrayBufferToBase64(boldBuf)
+        };
+        return carlitoFontCache;
+      })
+      .catch(() => null);
+    return carlitoFontPromise;
+  }
+
+  function buildVectorPdf(pdf, fontCache = carlitoFontCache) {
     const PAGE_W = 841;
     const PAGE_H = 594;
     const MARGIN = 24;
     const CONTENT_MAX_W = PAGE_W - 2 * (MARGIN + 16);
 
-    // Pure white page & crisp vector outer border (2.2pt)
+    let fontFamily = "helvetica";
+    if (fontCache && fontCache.regular && fontCache.bold) {
+      pdf.addFileToVFS("Carlito-Regular.ttf", fontCache.regular);
+      pdf.addFont("Carlito-Regular.ttf", "Carlito", "normal");
+      pdf.addFileToVFS("Carlito-Bold.ttf", fontCache.bold);
+      pdf.addFont("Carlito-Bold.ttf", "Carlito", "bold");
+      fontFamily = "Carlito";
+    }
+
+    // Pure white page & crisp vector outer border (1.6pt matching reference)
     pdf.setFillColor(255, 255, 255);
     pdf.rect(0, 0, PAGE_W, PAGE_H, "F");
     pdf.setDrawColor(0, 0, 0);
-    pdf.setLineWidth(ptToMm(2.2));
+    pdf.setLineWidth(ptToMm(1.6));
     pdf.rect(MARGIN, MARGIN, PAGE_W - MARGIN * 2, PAGE_H - MARGIN * 2, "S");
 
     pdf.setTextColor(0, 0, 0);
 
     // Top Header (y = 81.5mm, y = 115.1mm)
-    pdf.setFont("helvetica", "bold");
+    pdf.setFont(fontFamily, "bold");
     pdf.setFontSize(72.4);
     pdf.text("ODISHA UNIVERSITY OF TECHNOLOGY AND RESEARCH", PAGE_W / 2, 81.5, {
       align: "center",
@@ -471,42 +517,42 @@
 
     // Middle Subject Title (y = 297.0mm)
     const subjectText = normalizeWinAnsiText(subjectInput.value).trim().toUpperCase() || DEFAULT_SUBJECT_TITLE;
-    pdf.setFont("helvetica", "bold");
+    pdf.setFont(fontFamily, "bold");
     pdf.setFontSize(62.1);
     drawWrappedText(pdf, subjectText, PAGE_W / 2, 297.0, CONTENT_MAX_W, ptToMm(62.1 * 1.15), "center");
 
-    // Bottom Two Columns (y = 354.7mm)
+    // Bottom Two Columns matching reference proportions (x = 104.7mm & 492.2mm)
     const colTopY = 354.7;
-    const leftX = MARGIN + 80.4;
+    const leftX = MARGIN + 80.7;
     const leftMaxW = 368;
     const rightX = leftX + leftMaxW + 19.5;
     const rightMaxW = PAGE_W - MARGIN - 12 - rightX;
     const headingLineMm = ptToMm(51.9 * 1.18);
-    const detailLineMm = ptToMm(46.6 * 1.22);
-    const leftDetailMm = ptToMm(46.6 * 1.24);
+    const detailLineMm = ptToMm(46.6 * 1.2);
+    const leftDetailMm = ptToMm(46.6 * 1.18);
 
     // Left Column: Submitted To
-    pdf.setFont("helvetica", "bold");
+    pdf.setFont(fontFamily, "bold");
     pdf.setFontSize(51.9);
     pdf.text("Submitted To:", leftX, colTopY, { baseline: "top" });
 
-    let leftY = colTopY + headingLineMm + 8;
-    pdf.setFont("helvetica", "normal");
+    let leftY = colTopY + headingLineMm + 5.5;
+    pdf.setFont(fontFamily, "normal");
     pdf.setFontSize(46.6);
     const teacherText = normalizeWinAnsiText(teacherInput.value).trim().toUpperCase();
     if (teacherText) {
-      leftY = drawWrappedText(pdf, teacherText, leftX, leftY, leftMaxW, leftDetailMm) + 5.5;
+      leftY = drawWrappedText(pdf, teacherText, leftX, leftY, leftMaxW, leftDetailMm) + 3.5;
     }
     const schoolText = normalizeWinAnsiText(schoolInput.value).trim().toUpperCase() || DEFAULT_SCHOOL_NAME;
     drawWrappedText(pdf, schoolText, leftX, leftY, leftMaxW, leftDetailMm);
 
     // Right Column: Submitted By
-    pdf.setFont("helvetica", "bold");
+    pdf.setFont(fontFamily, "bold");
     pdf.setFontSize(51.9);
     pdf.text("Submitted By:", rightX, colTopY, { baseline: "top" });
 
-    let rightY = colTopY + headingLineMm + 8;
-    pdf.setFont("helvetica", "normal");
+    let rightY = colTopY + headingLineMm + 11;
+    pdf.setFont(fontFamily, "normal");
     pdf.setFontSize(46.6);
 
     const rows = [
@@ -525,6 +571,13 @@
       rows.push({ label: "Group:", value: groupText });
     }
 
+    const totalWrappedLines = rows.reduce((sum, row) => {
+      if (row.isSemester) return sum + 1;
+      const lineText = row.value ? `${row.label} ${row.value}` : row.label;
+      return sum + pdf.splitTextToSize(lineText, rightMaxW).length;
+    }, 0);
+    const rowGapMm = totalWrappedLines >= 7 ? 5.0 : 8.5;
+
     rows.forEach((row) => {
       if (row.isSemester) {
         const match = String(row.value || "").match(/^(\d+)(st|nd|rd|th)$/i);
@@ -534,14 +587,14 @@
           pdf.text(baseText, rightX, rightY, { baseline: "top" });
           const baseW = pdf.getTextWidth(baseText);
           pdf.setFontSize(46.6 * 0.64);
-          pdf.text(match[2].toLowerCase(), rightX + baseW + 0.5, rightY - 1.2, { baseline: "top" });
+          pdf.text(match[2].toLowerCase(), rightX + baseW + 0.4, rightY - 1.2, { baseline: "top" });
           pdf.setFontSize(46.6);
-          rightY += detailLineMm + 5.2;
+          rightY += detailLineMm + rowGapMm;
           return;
         }
       }
       const lineText = row.value ? `${row.label} ${row.value}` : row.label;
-      rightY = drawWrappedText(pdf, lineText, rightX, rightY, rightMaxW, detailLineMm) + 5.2;
+      rightY = drawWrappedText(pdf, lineText, rightX, rightY, rightMaxW, detailLineMm) + rowGapMm;
     });
   }
 
@@ -606,6 +659,7 @@
     let offscreenHost = null;
     try {
       const jsPDF = getJsPdfCtorSync() || (await loadJsPdfScript());
+      const fonts = carlitoFontCache || (await loadCarlitoFonts());
       const pdf = new jsPDF({
         orientation: "landscape",
         unit: "mm",
@@ -625,8 +679,8 @@
         groupInput.value
       ].join("");
 
-      if (isWinAnsiSafe(allText)) {
-        buildVectorPdf(pdf);
+      if (fonts || isWinAnsiSafe(allText)) {
+        buildVectorPdf(pdf, fonts);
       } else if (typeof window.html2canvas === "function") {
         // Fallback to raster capture only when non-Latin1 Unicode characters are entered
         offscreenHost = document.createElement("div");
@@ -854,6 +908,7 @@
 
   // Initialize App
   initLockedLogo();
+  loadCarlitoFonts();
   applyFormState(loadFromStorage());
   updatePreviewScale();
 })();

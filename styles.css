@@ -2,6 +2,22 @@
    EGDL Cover Page Generator — UI & Locked A1 Academic Template Styles
    ========================================================================== */
 
+@font-face {
+  font-family: "Carlito";
+  src: url("vendor/fonts/Carlito-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Carlito";
+  src: url("vendor/fonts/Carlito-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --ui-bg:
     radial-gradient(circle at 86% 12%, rgba(102, 46, 132, 0.34) 0%, transparent 45%),
@@ -458,7 +474,7 @@ body {
   color: #000000;
   padding: 24mm;
   box-sizing: border-box;
-  font-family: Arial, Calibri, "Segoe UI", Helvetica, sans-serif;
+  font-family: "Carlito", Calibri, "Segoe UI", Arial, sans-serif;
   transform-origin: top left;
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.42), 0 4px 12px rgba(0, 0, 0, 0.24);
   overflow: hidden;
@@ -477,7 +493,7 @@ body {
   position: relative;
   width: 100%;
   height: 100%;
-  border: 2.2pt solid #000000;
+  border: 1.6pt solid #000000;
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -567,18 +583,22 @@ body {
 }
 
 .col-heading {
-  margin: 0 0 8mm;
+  margin: 0 0 5.5mm;
   font-size: 51.9pt;
   font-weight: 700;
   line-height: 1.18;
   color: #000000;
 }
 
+.cover-col-right .col-heading {
+  margin-bottom: 11mm;
+}
+
 .teacher-name {
   margin: 0;
   font-size: 46.6pt;
   font-weight: 400;
-  line-height: 1.24;
+  line-height: 1.18;
   text-transform: uppercase;
   color: #000000;
   overflow-wrap: break-word;
@@ -586,18 +606,22 @@ body {
 }
 
 .department-name {
-  margin: 5.5mm 0 0;
+  margin: 3.5mm 0 0;
   font-size: 46.6pt;
   font-weight: 400;
-  line-height: 1.24;
+  line-height: 1.18;
   text-transform: uppercase;
   color: #000000;
+}
+
+.teacher-name[hidden] + .department-name {
+  margin-top: 0;
 }
 
 .student-details {
   display: flex;
   flex-direction: column;
-  gap: 5.2mm;
+  gap: 8mm;
 }
 
 .detail-line {
