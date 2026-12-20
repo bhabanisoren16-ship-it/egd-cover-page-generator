@@ -82,7 +82,7 @@
   const zoomFitBtn = document.getElementById("btn-zoom-fit");
   const zoomValueEl = document.getElementById("zoom-value");
 
-  const MIN_ZOOM = 0.1;
+  const MIN_ZOOM = 0.07;
   const MAX_ZOOM = 1.0;
   let manualZoom = null;
   let currentScale = 0.29;
@@ -332,11 +332,14 @@
 
   // Live Responsive Scaling & Zoom Preview via CSS transform: scale(...)
   function getFitScale(sheetWidth, sheetHeight) {
-    const availableWidth = Math.max(240, previewViewport.clientWidth - 24);
+    const styles = getComputedStyle(previewViewport);
+    const padX = (parseFloat(styles.paddingLeft) || 0) + (parseFloat(styles.paddingRight) || 0);
+    const padY = (parseFloat(styles.paddingTop) || 0) + (parseFloat(styles.paddingBottom) || 0);
+    const availableWidth = Math.max(120, previewViewport.clientWidth - padX);
     let scale = availableWidth / sheetWidth;
 
-    if (window.innerWidth > 960) {
-      const availableHeight = Math.max(320, previewViewport.clientHeight - 24);
+    if (previewViewport.clientHeight > 0) {
+      const availableHeight = Math.max(120, previewViewport.clientHeight - padY);
       scale = Math.min(scale, availableHeight / sheetHeight);
     }
 
