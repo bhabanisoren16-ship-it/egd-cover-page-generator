@@ -4,10 +4,11 @@
 
 :root {
   --ui-bg:
-    radial-gradient(circle at 84% 16%, rgba(99, 102, 241, 0.24) 0%, transparent 46%),
-    radial-gradient(circle at 24% 88%, rgba(236, 72, 153, 0.15) 0%, transparent 48%),
-    linear-gradient(145deg, #0f111d 0%, #171a2e 52%, #1e1930 100%);
-  --ui-surface: rgba(15, 17, 29, 0.72);
+    radial-gradient(circle at 86% 12%, rgba(102, 46, 132, 0.34) 0%, transparent 45%),
+    radial-gradient(circle at 46% 72%, rgba(44, 68, 145, 0.38) 0%, transparent 56%),
+    radial-gradient(circle at 12% 84%, rgba(45, 42, 114, 0.35) 0%, transparent 48%),
+    linear-gradient(145deg, #0c0a1f 0%, #1b163d 44%, #25275c 74%, #102840 100%);
+  --ui-surface: rgba(12, 10, 31, 0.62);
   --ui-border: rgba(255, 255, 255, 0.12);
   --ui-border-strong: rgba(255, 255, 255, 0.22);
   --ui-text: #f8fafc;
@@ -626,7 +627,7 @@ body {
   html,
   body {
     background-attachment: scroll;
-    background-color: #14172b;
+    background-color: #161436;
   }
 
   .app-shell {
