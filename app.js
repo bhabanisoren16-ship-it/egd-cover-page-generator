@@ -22,19 +22,6 @@
     "SCHOOL OF INFRASTRUCTURE AND PLANNING"
   ];
 
-  const BRANCH_SUGGESTIONS = [
-    "BIOTECHNOLOGY",
-    "CIVIL ENGINEERING",
-    "COMPUTER SCIENCE AND ENGINEERING",
-    "ELECTRICAL ENGINEERING",
-    "ELECTRONICS AND INSTRUMENTATION ENGINEERING",
-    "INFORMATION TECHNOLOGY",
-    "MECHANICAL ENGINEERING",
-    "TEXTILE ENGINEERING",
-    "ARCHITECTURE",
-    "FASHION AND APPAREL TECHNOLOGY"
-  ];
-
   // DOM Elements
   const subjectInput = document.getElementById("input-subject");
   const teacherInput = document.getElementById("input-teacher");
@@ -49,10 +36,6 @@
   const schoolCombobox = document.getElementById("school-combobox");
   const schoolToggleBtn = document.getElementById("school-toggle");
   const schoolListbox = document.getElementById("school-listbox");
-
-  const branchCombobox = document.getElementById("branch-combobox");
-  const branchToggleBtn = document.getElementById("branch-toggle");
-  const branchListbox = document.getElementById("branch-listbox");
 
   const previewSubject = document.getElementById("preview-subject");
   const previewTeacher = document.getElementById("preview-teacher");
@@ -320,14 +303,6 @@
     listbox: schoolListbox,
     suggestions: SCHOOL_SUGGESTIONS,
     openOnFocus: true
-  });
-
-  const branchMenu = setupCombobox({
-    input: branchInput,
-    combobox: branchCombobox,
-    toggleBtn: branchToggleBtn,
-    listbox: branchListbox,
-    suggestions: BRANCH_SUGGESTIONS
   });
 
   // Live Responsive Scaling & Zoom Preview via CSS transform: scale(...)
@@ -634,7 +609,7 @@
   }
 
   // Event Listeners for Editable Fields
-  [subjectInput, teacherInput, nameInput, regNoInput, sectionInput, groupInput].forEach((input) => {
+  [subjectInput, teacherInput, nameInput, regNoInput, branchInput, sectionInput, groupInput].forEach((input) => {
     input.addEventListener("input", handleFieldInput);
   });
 
@@ -647,7 +622,6 @@
     applyFormState(DEFAULTS);
     saveToStorage(DEFAULTS);
     schoolMenu.closeMenu();
-    branchMenu.closeMenu();
     setStatus("Reset all fields to defaults.");
   });
 
