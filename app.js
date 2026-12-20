@@ -380,8 +380,17 @@
     updateZoomUi();
   }
 
+  function normalizeWinAnsiText(text) {
+    return String(text || "")
+      .replace(/[\u2018\u2019\u201A\u201B]/g, "'")
+      .replace(/[\u201C\u201D\u201E\u201F]/g, '"')
+      .replace(/[\u2010-\u2015\u2212]/g, "-")
+      .replace(/\u2026/g, "...")
+      .replace(/[\u00A0\u2000-\u200B\u202F\u205F\u3000]/g, " ");
+  }
+
   function isWinAnsiSafe(text) {
-    return /^[\x00-\xFF]*$/.test(String(text || ""));
+    return /^[\x00-\xFF]*$/.test(normalizeWinAnsiText(text));
   }
 
   function ptToMm(pt) {
@@ -394,6 +403,30 @@
       pdf.text(line, x, y + idx * lineHeightMm, { align, baseline: "top" });
     });
     return y + lines.length * lineHeightMm;
+  }
+
+  function getLogoDataUri() {
+    if (coverLogo && coverLogo.src && coverLogo.src.startsWith("data:image/")) {
+      return coverLogo.src;
+    }
+    if (typeof window.OUTR_LOGO_DATA_URI === "string" && window.OUTR_LOGO_DATA_URI.startsWith("data:image/")) {
+      return window.OUTR_LOGO_DATA_URI;
+    }
+    if (coverLogo && coverLogo.complete && coverLogo.naturalWidth > 0) {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = coverLogo.naturalWidth;
+        canvas.height = coverLogo.naturalHeight;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.drawImage(coverLogo, 0, 0);
+          return canvas.toDataURL("image/jpeg", 0.98);
+        }
+      } catch (_) {
+        // Ignore tainted canvas errors
+      }
+    }
+    return null;
   }
 
   function buildVectorPdf(pdf) {
@@ -426,14 +459,14 @@
     });
 
     // Circular OUTR Emblem (120mm x 123.5mm at y = 157.2mm)
-    const logoSrc = (coverLogo && coverLogo.src) || window.OUTR_LOGO_DATA_URI;
+    const logoSrc = getLogoDataUri();
     if (logoSrc && logoSrc.startsWith("data:image/")) {
       const imgFormat = logoSrc.startsWith("data:image/png") ? "PNG" : "JPEG";
       pdf.addImage(logoSrc, imgFormat, (PAGE_W - 120) / 2, 157.2, 120, 123.5, undefined, "NONE");
     }
 
     // Middle Subject Title (y = 297.0mm)
-    const subjectText = subjectInput.value.trim().toUpperCase() || DEFAULT_SUBJECT_TITLE;
+    const subjectText = normalizeWinAnsiText(subjectInput.value).trim().toUpperCase() || DEFAULT_SUBJECT_TITLE;
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(62.1);
     drawWrappedText(pdf, subjectText, PAGE_W / 2, 297.0, CONTENT_MAX_W, ptToMm(62.1 * 1.15), "center");
@@ -456,11 +489,11 @@
     let leftY = colTopY + headingLineMm + 8;
     pdf.setFont("helvetica", "normal");
     pdf.setFontSize(46.6);
-    const teacherText = teacherInput.value.trim().toUpperCase();
+    const teacherText = normalizeWinAnsiText(teacherInput.value).trim().toUpperCase();
     if (teacherText) {
       leftY = drawWrappedText(pdf, teacherText, leftX, leftY, leftMaxW, leftDetailMm) + 5.5;
     }
-    const schoolText = schoolInput.value.trim().toUpperCase() || DEFAULT_SCHOOL_NAME;
+    const schoolText = normalizeWinAnsiText(schoolInput.value).trim().toUpperCase() || DEFAULT_SCHOOL_NAME;
     drawWrappedText(pdf, schoolText, leftX, leftY, leftMaxW, leftDetailMm);
 
     // Right Column: Submitted By
@@ -473,17 +506,17 @@
     pdf.setFontSize(46.6);
 
     const rows = [
-      { label: "Name:", value: nameInput.value.trim().toUpperCase() },
-      { label: "Registration No.:", value: regNoInput.value.trim().toUpperCase() },
-      { label: "Branch:", value: branchInput.value.trim().toUpperCase() },
+      { label: "Name:", value: normalizeWinAnsiText(nameInput.value).trim().toUpperCase() },
+      { label: "Registration No.:", value: normalizeWinAnsiText(regNoInput.value).trim().toUpperCase() },
+      { label: "Branch:", value: normalizeWinAnsiText(branchInput.value).trim().toUpperCase() },
       { label: "Semester:", value: semesterSelect.value, isSemester: true }
     ];
 
-    const sectionText = sectionInput.value.trim().toUpperCase();
+    const sectionText = normalizeWinAnsiText(sectionInput.value).trim().toUpperCase();
     if (sectionText) {
       rows.push({ label: "Section:", value: sectionText });
     }
-    const groupText = groupInput.value.trim().toUpperCase();
+    const groupText = normalizeWinAnsiText(groupInput.value).trim().toUpperCase();
     if (groupText) {
       rows.push({ label: "Group:", value: groupText });
     }
@@ -508,14 +541,58 @@
     });
   }
 
-  // Export to Single-Page A1 Horizontal Vector PDF (841mm x 594mm)
-  async function downloadPdf() {
-    if (!window.jspdf || !window.jspdf.jsPDF) {
-      setStatus("PDF engine unavailable; opening system Print dialog instead.", true);
-      window.print();
+  function getJsPdfCtorSync() {
+    if (window.jspdf && typeof window.jspdf.jsPDF === "function") {
+      return window.jspdf.jsPDF;
+    }
+    if (typeof window.jsPDF === "function") {
+      return window.jsPDF;
+    }
+    return null;
+  }
+
+  function loadJsPdfScript() {
+    return new Promise((resolve, reject) => {
+      const existing = getJsPdfCtorSync();
+      if (existing) {
+        resolve(existing);
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "vendor/jspdf.umd.min.js";
+      script.async = true;
+      script.onload = () => {
+        const loaded = getJsPdfCtorSync();
+        if (loaded) resolve(loaded);
+        else reject(new Error("jsPDF failed to initialize"));
+      };
+      script.onerror = () => reject(new Error("Could not load PDF engine script"));
+      document.head.appendChild(script);
+    });
+  }
+
+  function triggerPdfDownload(pdf, fileName) {
+    if (typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
+      const pdfBlob = pdf.output("blob");
+      const blobUrl = URL.createObjectURL(pdfBlob);
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = fileName;
+      link.rel = "noopener";
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => {
+        URL.revokeObjectURL(blobUrl);
+      }, 60000);
       return;
     }
+    pdf.save(fileName);
+  }
 
+  // Export to Single-Page A1 Horizontal Vector PDF (841mm x 594mm) — never opens Print dialog
+  async function downloadPdf() {
     const btnSpan = downloadPdfBtn.querySelector("span");
     const originalLabel = btnSpan?.textContent || "Download PDF";
     downloadPdfBtn.disabled = true;
@@ -524,7 +601,7 @@
 
     let offscreenHost = null;
     try {
-      const { jsPDF } = window.jspdf;
+      const jsPDF = getJsPdfCtorSync() || (await loadJsPdfScript());
       const pdf = new jsPDF({
         orientation: "landscape",
         unit: "mm",
@@ -547,7 +624,7 @@
       if (isWinAnsiSafe(allText)) {
         buildVectorPdf(pdf);
       } else if (typeof window.html2canvas === "function") {
-        // Fallback to high-res raster capture only when non-Latin1 Unicode characters are entered
+        // Fallback to raster capture only when non-Latin1 Unicode characters are entered
         offscreenHost = document.createElement("div");
         offscreenHost.style.position = "fixed";
         offscreenHost.style.left = "-10000px";
@@ -573,8 +650,11 @@
           await document.fonts.ready;
         }
 
+        const basePixels = Math.max(1, clone.offsetWidth * clone.offsetHeight);
+        const safeScale = Math.max(1, Math.min(2, Math.sqrt(15000000 / basePixels)));
+
         const canvas = await window.html2canvas(clone, {
-          scale: 3,
+          scale: safeScale,
           useCORS: true,
           backgroundColor: "#ffffff",
           logging: false,
@@ -594,11 +674,11 @@
       const safeRegNo = rawRegNo.replace(/[^A-Za-z0-9_-]/g, "") || "Student";
       const fileName = `EGDL_Cover_${safeRegNo}.pdf`;
 
-      pdf.save(fileName);
+      triggerPdfDownload(pdf, fileName);
       setStatus(`Downloaded ${fileName}`);
     } catch (err) {
       console.error("PDF export failed:", err);
-      setStatus("Could not generate PDF automatically. Use Print -> Save as PDF.", true);
+      setStatus("Could not generate PDF. Please try again.", true);
     } finally {
       if (offscreenHost && offscreenHost.parentNode) {
         offscreenHost.parentNode.removeChild(offscreenHost);
