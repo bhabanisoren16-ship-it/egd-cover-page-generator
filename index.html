@@ -38,6 +38,22 @@
         </div>
 
         <div class="field-group">
+          <label for="input-school">School</label>
+          <div class="combobox" id="school-combobox">
+            <input id="input-school" name="school" type="text" value="" placeholder="SCHOOL" maxlength="90"
+              role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="school-listbox" />
+            <button type="button" id="school-toggle" class="combobox-toggle" aria-label="Toggle school suggestions"
+              tabindex="-1">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <ul id="school-listbox" class="combobox-menu" role="listbox" hidden></ul>
+          </div>
+        </div>
+
+        <div class="field-group">
           <label for="input-name">Name</label>
           <input id="input-name" name="studentName" type="text" value="" placeholder="STUDENT NAME" maxlength="80" />
         </div>
@@ -160,7 +176,7 @@
                 <div class="cover-col cover-col-left">
                   <p class="col-heading locked-element">Submitted To:</p>
                   <p id="preview-teacher" class="teacher-name" hidden></p>
-                  <p class="department-name locked-element">SCHOOL OF MECHANICAL SCIENCES</p>
+                  <p id="preview-school" class="department-name">SCHOOL OF MECHANICAL SCIENCES</p>
                 </div>
 
                 <div class="cover-col cover-col-right">

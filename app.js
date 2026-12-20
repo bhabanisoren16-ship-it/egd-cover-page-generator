@@ -3,10 +3,12 @@
 
   const STORAGE_KEY = "egdl_cover_form_v5";
   const DEFAULT_SUBJECT_TITLE = "SUBJECT NAME";
+  const DEFAULT_SCHOOL = "SCHOOL OF MECHANICAL SCIENCES";
 
   const DEFAULTS = Object.freeze({
     subjectName: "",
     teacherName: "",
+    school: "",
     studentName: "",
     regNo: "",
     branch: "",
@@ -14,6 +16,11 @@
     section: "",
     group: ""
   });
+
+  const SCHOOL_SUGGESTIONS = [
+    "SCHOOL OF MECHANICAL SCIENCES",
+    "SCHOOL OF INFRASTRUCTURE AND PLANNING"
+  ];
 
   const BRANCH_SUGGESTIONS = [
     "BIOTECHNOLOGY",
@@ -31,6 +38,7 @@
   // DOM Elements
   const subjectInput = document.getElementById("input-subject");
   const teacherInput = document.getElementById("input-teacher");
+  const schoolInput = document.getElementById("input-school");
   const nameInput = document.getElementById("input-name");
   const regNoInput = document.getElementById("input-regno");
   const branchInput = document.getElementById("input-branch");
@@ -38,12 +46,17 @@
   const sectionInput = document.getElementById("input-section");
   const groupInput = document.getElementById("input-group");
 
+  const schoolCombobox = document.getElementById("school-combobox");
+  const schoolToggleBtn = document.getElementById("school-toggle");
+  const schoolListbox = document.getElementById("school-listbox");
+
   const branchCombobox = document.getElementById("branch-combobox");
   const branchToggleBtn = document.getElementById("branch-toggle");
   const branchListbox = document.getElementById("branch-listbox");
 
   const previewSubject = document.getElementById("preview-subject");
   const previewTeacher = document.getElementById("preview-teacher");
+  const previewSchool = document.getElementById("preview-school");
   const previewName = document.getElementById("preview-name");
   const previewRegNo = document.getElementById("preview-regno");
   const previewBranch = document.getElementById("preview-branch");
@@ -109,6 +122,7 @@
     return {
       subjectName: subjectInput.value,
       teacherName: teacherInput.value,
+      school: schoolInput.value,
       studentName: nameInput.value,
       regNo: regNoInput.value,
       branch: branchInput.value,
@@ -121,6 +135,7 @@
   function applyFormState(state) {
     subjectInput.value = (state.subjectName ?? DEFAULTS.subjectName).toUpperCase();
     teacherInput.value = (state.teacherName ?? DEFAULTS.teacherName).toUpperCase();
+    schoolInput.value = (state.school ?? DEFAULTS.school).toUpperCase();
     nameInput.value = (state.studentName ?? DEFAULTS.studentName).toUpperCase();
     regNoInput.value = (state.regNo ?? DEFAULTS.regNo).toUpperCase();
     branchInput.value = (state.branch ?? DEFAULTS.branch).toUpperCase();
@@ -146,6 +161,7 @@
       return {
         subjectName: typeof parsed.subjectName === "string" ? parsed.subjectName : DEFAULTS.subjectName,
         teacherName: typeof parsed.teacherName === "string" ? parsed.teacherName : DEFAULTS.teacherName,
+        school: typeof parsed.school === "string" ? parsed.school : DEFAULTS.school,
         studentName: typeof parsed.studentName === "string" ? parsed.studentName : DEFAULTS.studentName,
         regNo: typeof parsed.regNo === "string" ? parsed.regNo : DEFAULTS.regNo,
         branch: typeof parsed.branch === "string" ? parsed.branch : DEFAULTS.branch,
@@ -181,6 +197,7 @@
   function updatePreview() {
     const subject = subjectInput.value.trim().toUpperCase();
     const teacher = teacherInput.value.trim().toUpperCase();
+    const school = schoolInput.value.trim().toUpperCase();
     const student = nameInput.value.trim().toUpperCase();
     const regNo = regNoInput.value.trim().toUpperCase();
     const branch = branchInput.value.trim().toUpperCase();
@@ -194,6 +211,9 @@
       previewSubject.textContent = subject || DEFAULT_SUBJECT_TITLE;
     }
     toggleDetailRow(previewTeacher, previewTeacher, teacher);
+    if (previewSchool) {
+      previewSchool.textContent = school || DEFAULT_SCHOOL;
+    }
     previewName.textContent = student;
     previewRegNo.textContent = regNo;
     previewBranch.textContent = branch;
@@ -211,75 +231,103 @@
     saveToStorage(getFormState());
   }
 
-  // Branch Combobox Logic
-  function renderBranchOptions(filterText = "") {
-    const query = filterText.trim().toUpperCase();
-    const items = query
-      ? BRANCH_SUGGESTIONS.filter((b) => b.includes(query))
-      : BRANCH_SUGGESTIONS;
+  /** Wire up a reusable text-input + suggestion-menu combobox. */
+  function setupCombobox({ input, combobox, toggleBtn, listbox, suggestions, openOnFocus = false }) {
+    function renderOptions(filterText = "") {
+      const query = filterText.trim().toUpperCase();
+      const items = query
+        ? suggestions.filter((item) => item.includes(query))
+        : suggestions;
 
-    branchListbox.innerHTML = "";
-    const listToRender = items.length > 0 ? items : BRANCH_SUGGESTIONS;
+      listbox.innerHTML = "";
+      const listToRender = items.length > 0 ? items : suggestions;
 
-    listToRender.forEach((branch) => {
-      const li = document.createElement("li");
-      li.className = "combobox-option";
-      li.setAttribute("role", "option");
-      li.setAttribute("aria-selected", branch === branchInput.value.trim().toUpperCase() ? "true" : "false");
-      li.textContent = branch;
-      li.addEventListener("mousedown", (e) => {
-        // mousedown fires before blur so selection registers reliably
-        e.preventDefault();
-        branchInput.value = branch;
-        closeBranchMenu();
-        updatePreview();
-        saveToStorage(getFormState());
+      listToRender.forEach((item) => {
+        const li = document.createElement("li");
+        li.className = "combobox-option";
+        li.setAttribute("role", "option");
+        li.setAttribute("aria-selected", item === input.value.trim().toUpperCase() ? "true" : "false");
+        li.textContent = item;
+        li.addEventListener("mousedown", (e) => {
+          // mousedown fires before blur so selection registers reliably
+          e.preventDefault();
+          input.value = item;
+          closeMenu();
+          updatePreview();
+          saveToStorage(getFormState());
+        });
+        listbox.appendChild(li);
       });
-      branchListbox.appendChild(li);
+    }
+
+    function openMenu(showAll = false) {
+      renderOptions(showAll ? "" : input.value);
+      listbox.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+    }
+
+    function closeMenu() {
+      listbox.hidden = true;
+      input.setAttribute("aria-expanded", "false");
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      if (listbox.hidden) {
+        openMenu(true);
+        input.focus();
+      } else {
+        closeMenu();
+      }
     });
+
+    if (openOnFocus) {
+      input.addEventListener("focus", () => openMenu(true));
+      input.addEventListener("click", () => {
+        if (listbox.hidden) openMenu(true);
+      });
+    }
+
+    input.addEventListener("input", (e) => {
+      handleFieldInput(e);
+      if (!listbox.hidden) {
+        renderOptions(input.value);
+      }
+    });
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" && listbox.hidden) {
+        e.preventDefault();
+        openMenu(true);
+      } else if (e.key === "Escape" && !listbox.hidden) {
+        e.preventDefault();
+        closeMenu();
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!combobox.contains(e.target)) {
+        closeMenu();
+      }
+    });
+
+    return { closeMenu };
   }
 
-  function openBranchMenu(showAll = false) {
-    renderBranchOptions(showAll ? "" : branchInput.value);
-    branchListbox.hidden = false;
-    branchInput.setAttribute("aria-expanded", "true");
-  }
-
-  function closeBranchMenu() {
-    branchListbox.hidden = true;
-    branchInput.setAttribute("aria-expanded", "false");
-  }
-
-  branchToggleBtn.addEventListener("click", () => {
-    if (branchListbox.hidden) {
-      openBranchMenu(true);
-      branchInput.focus();
-    } else {
-      closeBranchMenu();
-    }
+  const schoolMenu = setupCombobox({
+    input: schoolInput,
+    combobox: schoolCombobox,
+    toggleBtn: schoolToggleBtn,
+    listbox: schoolListbox,
+    suggestions: SCHOOL_SUGGESTIONS,
+    openOnFocus: true
   });
 
-  branchInput.addEventListener("input", (e) => {
-    handleFieldInput(e);
-    if (!branchListbox.hidden) {
-      renderBranchOptions(branchInput.value);
-    }
-  });
-
-  branchInput.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowDown" && branchListbox.hidden) {
-      e.preventDefault();
-      openBranchMenu(true);
-    } else if (e.key === "Escape" && !branchListbox.hidden) {
-      e.preventDefault();
-      closeBranchMenu();
-    }
-  });
-
-  document.addEventListener("click", (e) => {
-    if (!branchCombobox.contains(e.target)) {
-      closeBranchMenu();
-    }
+  const branchMenu = setupCombobox({
+    input: branchInput,
+    combobox: branchCombobox,
+    toggleBtn: branchToggleBtn,
+    listbox: branchListbox,
+    suggestions: BRANCH_SUGGESTIONS
   });
 
   // Live Responsive Scaling & Zoom Preview via CSS transform: scale(...)
@@ -434,7 +482,8 @@
     if (teacherText) {
       leftY = drawWrappedText(pdf, teacherText, leftX, leftY, leftMaxW, leftDetailMm) + 5.5;
     }
-    drawWrappedText(pdf, "SCHOOL OF MECHANICAL SCIENCES", leftX, leftY, leftMaxW, leftDetailMm);
+    const schoolText = schoolInput.value.trim().toUpperCase() || DEFAULT_SCHOOL;
+    drawWrappedText(pdf, schoolText, leftX, leftY, leftMaxW, leftDetailMm);
 
     // Right Column: Submitted By
     pdf.setFont("helvetica", "bold");
@@ -508,6 +557,7 @@
       const allText = [
         subjectInput.value,
         teacherInput.value,
+        schoolInput.value || DEFAULT_SCHOOL,
         nameInput.value,
         regNoInput.value,
         branchInput.value,
@@ -593,7 +643,8 @@
   resetBtn.addEventListener("click", () => {
     applyFormState(DEFAULTS);
     saveToStorage(DEFAULTS);
-    closeBranchMenu();
+    schoolMenu.closeMenu();
+    branchMenu.closeMenu();
     setStatus("Reset all fields to defaults.");
   });
 
