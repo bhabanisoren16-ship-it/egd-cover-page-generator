@@ -177,6 +177,67 @@
     valueEl.textContent = text;
   }
 
+  const borderFrameEl = a1Sheet ? a1Sheet.querySelector(".a1-border-frame") : null;
+  const coverBottomEl = a1Sheet ? a1Sheet.querySelector(".cover-bottom") : null;
+  const leftColEl = a1Sheet ? a1Sheet.querySelector(".cover-col-left") : null;
+  const rightColEl = a1Sheet ? a1Sheet.querySelector(".cover-col-right") : null;
+  const studentDetailsEl = a1Sheet ? a1Sheet.querySelector(".student-details") : null;
+
+  function fitPreviewTextOverflow() {
+    if (!a1Sheet || !borderFrameEl || !coverBottomEl) return;
+
+    // Reset any prior dynamic font/gap overrides
+    if (previewSubject) previewSubject.style.fontSize = "";
+    if (previewTeacher) previewTeacher.style.fontSize = "";
+    if (previewSchool) previewSchool.style.fontSize = "";
+    if (studentDetailsEl) studentDetailsEl.style.gap = "";
+    a1Sheet.querySelectorAll(".detail-line").forEach((el) => {
+      el.style.fontSize = "";
+    });
+
+    const sheetScale = a1Sheet.getBoundingClientRect().width / 841;
+    if (!sheetScale || !Number.isFinite(sheetScale)) return;
+
+    // Prevent long multi-line subject titles from overlapping Submitted To / By
+    if (previewSubject) {
+      let subjectPt = 62.1;
+      const minSubjectPt = 40;
+      const gapPx = 4 * sheetScale;
+      while (subjectPt > minSubjectPt) {
+        const sRect = previewSubject.getBoundingClientRect();
+        const bRect = coverBottomEl.getBoundingClientRect();
+        if (sRect.bottom + gapPx <= bRect.top) break;
+        subjectPt -= 2.5;
+        previewSubject.style.fontSize = `${subjectPt}pt`;
+      }
+    }
+
+    // Prevent long left/right column fields from overflowing past bottom border
+    const frameBottom = borderFrameEl.getBoundingClientRect().bottom - 5 * sheetScale;
+    if (leftColEl && leftColEl.getBoundingClientRect().bottom > frameBottom) {
+      let leftPt = 46.6;
+      while (leftPt > 34 && leftColEl.getBoundingClientRect().bottom > frameBottom) {
+        leftPt -= 2;
+        if (previewTeacher) previewTeacher.style.fontSize = `${leftPt}pt`;
+        if (previewSchool) previewSchool.style.fontSize = `${leftPt}pt`;
+      }
+    }
+
+    if (rightColEl && rightColEl.getBoundingClientRect().bottom > frameBottom) {
+      if (studentDetailsEl) {
+        studentDetailsEl.style.gap = "5mm";
+      }
+      let rightPt = 46.6;
+      const detailLines = a1Sheet.querySelectorAll(".detail-line");
+      while (rightPt > 34 && rightColEl.getBoundingClientRect().bottom > frameBottom) {
+        rightPt -= 2;
+        detailLines.forEach((el) => {
+          el.style.fontSize = `${rightPt}pt`;
+        });
+      }
+    }
+  }
+
   function updatePreview() {
     const subject = subjectInput.value.trim().toUpperCase();
     const teacher = teacherInput.value.trim().toUpperCase();
@@ -203,6 +264,7 @@
     renderSemesterValue(previewSemester, semester);
     toggleDetailRow(rowSection, previewSection, section);
     toggleDetailRow(rowGroup, previewGroup, group);
+    fitPreviewTextOverflow();
   }
 
   function handleFieldInput(event) {
@@ -216,6 +278,31 @@
 
   /** Wire up a reusable text-input + suggestion-menu combobox. */
   function setupCombobox({ input, combobox, toggleBtn, listbox, suggestions, openOnFocus = false }) {
+    let activeIndex = -1;
+
+    function getOptions() {
+      return Array.from(listbox.querySelectorAll(".combobox-option"));
+    }
+
+    function highlightOption(index) {
+      const options = getOptions();
+      if (!options.length) {
+        activeIndex = -1;
+        return;
+      }
+      activeIndex = ((index % options.length) + options.length) % options.length;
+      options.forEach((opt, i) => {
+        opt.setAttribute("aria-selected", i === activeIndex ? "true" : "false");
+      });
+    }
+
+    function selectItem(item) {
+      input.value = item;
+      closeMenu();
+      updatePreview();
+      saveToStorage(getFormState());
+    }
+
     function renderOptions(filterText = "") {
       const query = filterText.trim().toUpperCase();
       const items = query
@@ -223,21 +310,21 @@
         : suggestions;
 
       listbox.innerHTML = "";
+      activeIndex = -1;
       const listToRender = items.length > 0 ? items : suggestions;
 
-      listToRender.forEach((item) => {
+      listToRender.forEach((item, idx) => {
         const li = document.createElement("li");
         li.className = "combobox-option";
         li.setAttribute("role", "option");
-        li.setAttribute("aria-selected", item === input.value.trim().toUpperCase() ? "true" : "false");
+        const isCurrent = item === input.value.trim().toUpperCase();
+        if (isCurrent) activeIndex = idx;
+        li.setAttribute("aria-selected", isCurrent ? "true" : "false");
         li.textContent = item;
         li.addEventListener("mousedown", (e) => {
           // mousedown fires before blur so selection registers reliably
           e.preventDefault();
-          input.value = item;
-          closeMenu();
-          updatePreview();
-          saveToStorage(getFormState());
+          selectItem(item);
         });
         listbox.appendChild(li);
       });
@@ -251,6 +338,7 @@
 
     function closeMenu() {
       listbox.hidden = true;
+      activeIndex = -1;
       input.setAttribute("aria-expanded", "false");
     }
 
@@ -278,11 +366,31 @@
     });
 
     input.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowDown" && listbox.hidden) {
+      if (e.key === "ArrowDown") {
         e.preventDefault();
-        openMenu(true);
+        if (listbox.hidden) {
+          openMenu(true);
+          highlightOption(activeIndex >= 0 ? activeIndex : 0);
+        } else {
+          highlightOption(activeIndex + 1);
+        }
+      } else if (e.key === "ArrowUp" && !listbox.hidden) {
+        e.preventDefault();
+        highlightOption(activeIndex <= 0 ? getOptions().length - 1 : activeIndex - 1);
+      } else if (e.key === "Enter" && !listbox.hidden && activeIndex >= 0) {
+        const opt = getOptions()[activeIndex];
+        if (opt) {
+          e.preventDefault();
+          selectItem(opt.textContent);
+        }
       } else if (e.key === "Escape" && !listbox.hidden) {
         e.preventDefault();
+        closeMenu();
+      }
+    });
+
+    combobox.addEventListener("focusout", (e) => {
+      if (!combobox.contains(e.relatedTarget)) {
         closeMenu();
       }
     });
@@ -515,45 +623,61 @@
       pdf.addImage(logoSrc, imgFormat, (PAGE_W - 120) / 2, 157.2, 120, 123.5, undefined, "NONE");
     }
 
-    // Middle Subject Title (y = 297.0mm)
+    // Middle Subject Title (y = 297.0mm) with auto-fit to prevent column collision
+    const colTopY = 354.7;
     const subjectText = normalizeWinAnsiText(subjectInput.value).trim().toUpperCase() || DEFAULT_SUBJECT_TITLE;
     pdf.setFont(fontFamily, "bold");
-    pdf.setFontSize(62.1);
-    drawWrappedText(pdf, subjectText, PAGE_W / 2, 297.0, CONTENT_MAX_W, ptToMm(62.1 * 1.15), "center");
+    let subjectPt = 62.1;
+    pdf.setFontSize(subjectPt);
+    while (subjectPt > 40) {
+      const lines = pdf.splitTextToSize(subjectText, CONTENT_MAX_W);
+      const subjectEndY = 297.0 + lines.length * ptToMm(subjectPt * 1.15);
+      if (subjectEndY <= colTopY - 5) break;
+      subjectPt -= 2.5;
+      pdf.setFontSize(subjectPt);
+    }
+    drawWrappedText(pdf, subjectText, PAGE_W / 2, 297.0, CONTENT_MAX_W, ptToMm(subjectPt * 1.15), "center");
 
     // Bottom Two Columns matching reference proportions (x = 104.7mm & 492.2mm)
-    const colTopY = 354.7;
     const leftX = MARGIN + 80.7;
     const leftMaxW = 368;
     const rightX = leftX + leftMaxW + 19.5;
     const rightMaxW = PAGE_W - MARGIN - 12 - rightX;
     const headingLineMm = ptToMm(51.9 * 1.18);
-    const detailLineMm = ptToMm(46.6 * 1.2);
-    const leftDetailMm = ptToMm(46.6 * 1.18);
+    const frameBottomY = PAGE_H - MARGIN - 6;
 
-    // Left Column: Submitted To
+    // Left Column: Submitted To (auto-fit inside bottom border)
     pdf.setFont(fontFamily, "bold");
     pdf.setFontSize(51.9);
     pdf.text("Submitted To:", leftX, colTopY, { baseline: "top" });
 
-    let leftY = colTopY + headingLineMm + 5.5;
-    pdf.setFont(fontFamily, "normal");
-    pdf.setFontSize(46.6);
     const teacherText = normalizeWinAnsiText(teacherInput.value).trim().toUpperCase();
+    const schoolText = normalizeWinAnsiText(schoolInput.value).trim().toUpperCase() || DEFAULT_SCHOOL_NAME;
+    pdf.setFont(fontFamily, "normal");
+    let leftPt = 46.6;
+    while (leftPt > 34) {
+      pdf.setFontSize(leftPt);
+      const lineMm = ptToMm(leftPt * 1.18);
+      const teacherLines = teacherText ? pdf.splitTextToSize(teacherText, leftMaxW).length : 0;
+      const schoolLines = pdf.splitTextToSize(schoolText, leftMaxW).length;
+      const endY = colTopY + headingLineMm + 5.5 + (teacherLines + schoolLines) * lineMm + (teacherText ? 3.5 : 0);
+      if (endY <= frameBottomY) break;
+      leftPt -= 2;
+    }
+    pdf.setFontSize(leftPt);
+    const leftDetailMm = ptToMm(leftPt * 1.18);
+    let leftY = colTopY + headingLineMm + 5.5;
     if (teacherText) {
       leftY = drawWrappedText(pdf, teacherText, leftX, leftY, leftMaxW, leftDetailMm) + 3.5;
     }
-    const schoolText = normalizeWinAnsiText(schoolInput.value).trim().toUpperCase() || DEFAULT_SCHOOL_NAME;
     drawWrappedText(pdf, schoolText, leftX, leftY, leftMaxW, leftDetailMm);
 
-    // Right Column: Submitted By
+    // Right Column: Submitted By (auto-fit inside bottom border)
     pdf.setFont(fontFamily, "bold");
     pdf.setFontSize(51.9);
     pdf.text("Submitted By:", rightX, colTopY, { baseline: "top" });
 
-    let rightY = colTopY + headingLineMm + 11;
     pdf.setFont(fontFamily, "normal");
-    pdf.setFontSize(46.6);
 
     const rows = [
       { label: "Name:", value: normalizeWinAnsiText(nameInput.value).trim().toUpperCase() },
@@ -571,24 +695,37 @@
       rows.push({ label: "Group:", value: groupText });
     }
 
-    const totalWrappedLines = rows.reduce((sum, row) => {
-      if (row.isSemester) return sum + 1;
-      const lineText = row.value ? `${row.label} ${row.value}` : row.label;
-      return sum + pdf.splitTextToSize(lineText, rightMaxW).length;
-    }, 0);
-    const rowGapMm = totalWrappedLines >= 7 ? 5.0 : 8.5;
+    let rightPt = 46.6;
+    let rowGapMm = 8.5;
+    while (rightPt >= 34) {
+      pdf.setFontSize(rightPt);
+      const totalLines = rows.reduce((sum, row) => {
+        if (row.isSemester) return sum + 1;
+        const lineText = row.value ? `${row.label} ${row.value}` : row.label;
+        return sum + pdf.splitTextToSize(lineText, rightMaxW).length;
+      }, 0);
+      rowGapMm = totalLines >= 7 ? 5.0 : 8.5;
+      const lineMm = ptToMm(rightPt * 1.2);
+      const endY = colTopY + headingLineMm + 11 + totalLines * lineMm + (rows.length - 1) * rowGapMm;
+      if (endY <= frameBottomY || rightPt <= 34) break;
+      rightPt -= 2;
+    }
+
+    pdf.setFontSize(rightPt);
+    const detailLineMm = ptToMm(rightPt * 1.2);
+    let rightY = colTopY + headingLineMm + 11;
 
     rows.forEach((row) => {
       if (row.isSemester) {
         const match = String(row.value || "").match(/^(\d+)(st|nd|rd|th)$/i);
         if (match) {
           const baseText = `${row.label} ${match[1]}`;
-          pdf.setFontSize(46.6);
+          pdf.setFontSize(rightPt);
           pdf.text(baseText, rightX, rightY, { baseline: "top" });
           const baseW = pdf.getTextWidth(baseText);
-          pdf.setFontSize(46.6 * 0.64);
+          pdf.setFontSize(rightPt * 0.64);
           pdf.text(match[2].toLowerCase(), rightX + baseW + 0.4, rightY - 1.2, { baseline: "top" });
-          pdf.setFontSize(46.6);
+          pdf.setFontSize(rightPt);
           rightY += detailLineMm + rowGapMm;
           return;
         }
@@ -639,8 +776,8 @@
   function buildPdfFileName() {
     const rawName = normalizeWinAnsiText(nameInput.value).trim();
     const firstWord = rawName ? rawName.split(/\s+/)[0] : "";
-    const firstName = sanitizeFileSegment(firstWord);
-    const subject = sanitizeFileSegment(subjectInput.value);
+    const firstName = sanitizeFileSegment(firstWord).slice(0, 25).replace(/_+$/g, "");
+    const subject = sanitizeFileSegment(subjectInput.value).slice(0, 50).replace(/_+$/g, "");
 
     if (firstName && subject) return `${firstName}_${subject}.pdf`;
     if (firstName) return `${firstName}_Cover.pdf`;
@@ -807,9 +944,6 @@
     zoomFitBtn.addEventListener("click", () => {
       manualZoom = null;
       updatePreviewScale();
-      if (previewViewport) {
-        previewViewport.scrollTo({ top: 0, left: 0, behavior: "smooth" });
-      }
     });
   }
 
@@ -929,4 +1063,10 @@
   loadCarlitoFonts();
   applyFormState(loadFromStorage());
   updatePreviewScale();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      fitPreviewTextOverflow();
+      updatePreviewScale();
+    });
+  }
 })();
