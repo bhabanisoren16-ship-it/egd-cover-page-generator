@@ -4,6 +4,7 @@
   const STORAGE_KEY = "egdl_cover_form_v3";
 
   const DEFAULTS = Object.freeze({
+    subjectName: "",
     teacherName: "",
     studentName: "",
     regNo: "",
@@ -27,6 +28,7 @@
   ];
 
   // DOM Elements
+  const subjectInput = document.getElementById("input-subject");
   const teacherInput = document.getElementById("input-teacher");
   const nameInput = document.getElementById("input-name");
   const regNoInput = document.getElementById("input-regno");
@@ -39,6 +41,7 @@
   const branchToggleBtn = document.getElementById("branch-toggle");
   const branchListbox = document.getElementById("branch-listbox");
 
+  const previewSubject = document.getElementById("preview-subject");
   const previewTeacher = document.getElementById("preview-teacher");
   const previewName = document.getElementById("preview-name");
   const previewRegNo = document.getElementById("preview-regno");
@@ -103,6 +106,7 @@
 
   function getFormState() {
     return {
+      subjectName: subjectInput.value,
       teacherName: teacherInput.value,
       studentName: nameInput.value,
       regNo: regNoInput.value,
@@ -114,6 +118,7 @@
   }
 
   function applyFormState(state) {
+    subjectInput.value = (state.subjectName ?? DEFAULTS.subjectName).toUpperCase();
     teacherInput.value = (state.teacherName ?? DEFAULTS.teacherName).toUpperCase();
     nameInput.value = (state.studentName ?? DEFAULTS.studentName).toUpperCase();
     regNoInput.value = (state.regNo ?? DEFAULTS.regNo).toUpperCase();
@@ -138,6 +143,7 @@
       if (!raw) return { ...DEFAULTS };
       const parsed = JSON.parse(raw);
       return {
+        subjectName: typeof parsed.subjectName === "string" ? parsed.subjectName : DEFAULTS.subjectName,
         teacherName: typeof parsed.teacherName === "string" ? parsed.teacherName : DEFAULTS.teacherName,
         studentName: typeof parsed.studentName === "string" ? parsed.studentName : DEFAULTS.studentName,
         regNo: typeof parsed.regNo === "string" ? parsed.regNo : DEFAULTS.regNo,
@@ -172,6 +178,7 @@
   }
 
   function updatePreview() {
+    const subject = subjectInput.value.trim().toUpperCase();
     const teacher = teacherInput.value.trim().toUpperCase();
     const student = nameInput.value.trim().toUpperCase();
     const regNo = regNoInput.value.trim().toUpperCase();
@@ -182,6 +189,9 @@
 
     semesterSelect.classList.toggle("is-placeholder", !semester);
 
+    if (previewSubject) {
+      previewSubject.textContent = subject;
+    }
     toggleDetailRow(previewTeacher, previewTeacher, teacher);
     previewName.textContent = student;
     previewRegNo.textContent = regNo;
@@ -426,7 +436,7 @@
   }
 
   // Event Listeners for Editable Fields
-  [teacherInput, nameInput, regNoInput, sectionInput, groupInput].forEach((input) => {
+  [subjectInput, teacherInput, nameInput, regNoInput, sectionInput, groupInput].forEach((input) => {
     input.addEventListener("input", handleFieldInput);
   });
 

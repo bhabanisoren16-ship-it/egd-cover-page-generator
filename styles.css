@@ -51,10 +51,10 @@ body {
   -webkit-backdrop-filter: blur(14px);
   color: var(--ui-text);
   border-right: 1px solid var(--ui-border);
-  padding: 22px 22px 18px;
+  padding: 18px 20px 16px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   position: sticky;
   top: 0;
   max-height: 100vh;
@@ -63,27 +63,27 @@ body {
 
 .editor-header {
   border-bottom: 1px solid var(--ui-border);
-  padding-bottom: 12px;
+  padding-bottom: 10px;
 }
 
 .editor-title {
   margin: 0;
-  font-size: 1.18rem;
+  font-size: 1.15rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: #ffffff;
 }
 
 .editor-subtitle {
-  margin: 3px 0 0;
-  font-size: 0.83rem;
+  margin: 2px 0 0;
+  font-size: 0.82rem;
   color: var(--ui-muted);
 }
 
 .editor-form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .field-row {
@@ -109,7 +109,7 @@ body {
 .field-group input,
 .field-group select {
   width: 100%;
-  height: 38px;
+  height: 36px;
   padding: 0 12px;
   border: 1px solid var(--ui-border-strong);
   border-radius: var(--ui-radius);
@@ -549,6 +549,8 @@ body {
   line-height: 1.15;
   text-transform: uppercase;
   color: #000000;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 /* Bottom Section: Exact left (x=104.7mm) & right (x=492.2mm) columns */

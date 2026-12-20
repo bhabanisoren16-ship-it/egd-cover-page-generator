@@ -21,11 +21,16 @@
     <!-- Left Panel: Compact Editor Form (Hidden on Print) -->
     <aside class="editor-panel" aria-label="Cover Page Details Form">
       <header class="editor-header">
-        <h1 class="editor-title">EGDL Cover Page Generator</h1>
-        <p class="editor-subtitle">Engineering Graphics and Design Lab</p>
+        <h1 class="editor-title">EGD Cover Page Generator</h1>
+        <p class="editor-subtitle">Odisha University of Technology and Research</p>
       </header>
 
       <form id="cover-form" class="editor-form" autocomplete="off" novalidate>
+        <div class="field-group">
+          <label for="input-subject">Subject Name</label>
+          <input id="input-subject" name="subjectName" type="text" value="" placeholder="SUBJECT NAME" maxlength="100" />
+        </div>
+
         <div class="field-group">
           <label for="input-teacher">Teacher's Name</label>
           <input id="input-teacher" name="teacherName" type="text" value="" placeholder="TEACHER NAME" maxlength="80" />
@@ -144,9 +149,9 @@
                   alt="Odisha University of Technology and Research Logo" draggable="false" />
               </div>
 
-              <!-- Middle Section: Locked Lab Title -->
-              <div class="cover-lab-wrap locked-element">
-                <h2 class="cover-lab-title">ENGINEERING GRAPHICS AND DESIGN LAB</h2>
+              <!-- Middle Section: Subject Name -->
+              <div class="cover-lab-wrap">
+                <h2 id="preview-subject" class="cover-lab-title"></h2>
               </div>
 
               <!-- Bottom Section: Two Balanced Columns -->
