@@ -2,7 +2,7 @@
   "use strict";
 
   const STORAGE_KEY = "egdl_cover_form_v3";
-  const DEFAULT_SUBJECT_TITLE = "ENGINEERING GRAPHICS AND DESIGN LAB";
+  const DEFAULT_SUBJECT_TITLE = "SUBJECT NAME";
 
   const DEFAULTS = Object.freeze({
     subjectName: "",
