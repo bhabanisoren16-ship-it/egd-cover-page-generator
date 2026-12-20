@@ -3,6 +3,7 @@
 
   const STORAGE_KEY = "egdl_cover_form_v5";
   const DEFAULT_SUBJECT_TITLE = "SUBJECT NAME";
+  const DEFAULT_SCHOOL_NAME = "SCHOOL NAME";
 
   const DEFAULTS = Object.freeze({
     subjectName: "",
@@ -210,7 +211,9 @@
       previewSubject.textContent = subject || DEFAULT_SUBJECT_TITLE;
     }
     toggleDetailRow(previewTeacher, previewTeacher, teacher);
-    toggleDetailRow(previewSchool, previewSchool, school);
+    if (previewSchool) {
+      previewSchool.textContent = school || DEFAULT_SCHOOL_NAME;
+    }
     previewName.textContent = student;
     previewRegNo.textContent = regNo;
     previewBranch.textContent = branch;
@@ -479,10 +482,8 @@
     if (teacherText) {
       leftY = drawWrappedText(pdf, teacherText, leftX, leftY, leftMaxW, leftDetailMm) + 5.5;
     }
-    const schoolText = schoolInput.value.trim().toUpperCase();
-    if (schoolText) {
-      drawWrappedText(pdf, schoolText, leftX, leftY, leftMaxW, leftDetailMm);
-    }
+    const schoolText = schoolInput.value.trim().toUpperCase() || DEFAULT_SCHOOL_NAME;
+    drawWrappedText(pdf, schoolText, leftX, leftY, leftMaxW, leftDetailMm);
 
     // Right Column: Submitted By
     pdf.setFont("helvetica", "bold");
@@ -556,7 +557,7 @@
       const allText = [
         subjectInput.value,
         teacherInput.value,
-        schoolInput.value,
+        schoolInput.value || DEFAULT_SCHOOL_NAME,
         nameInput.value,
         regNoInput.value,
         branchInput.value,
