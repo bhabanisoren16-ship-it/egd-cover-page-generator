@@ -1,11 +1,11 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "egdl_cover_form_v4";
+  const STORAGE_KEY = "egdl_cover_form_v5";
   const DEFAULT_SUBJECT_TITLE = "SUBJECT NAME";
 
   const DEFAULTS = Object.freeze({
-    subjectName: "ENGINEERING GRAPHICS AND DESIGN LAB",
+    subjectName: "",
     teacherName: "",
     studentName: "",
     regNo: "",
