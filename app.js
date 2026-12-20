@@ -354,9 +354,136 @@
     updateZoomUi();
   }
 
-  // Export to Single-Page A1 Horizontal PDF (841mm x 594mm)
+  function isWinAnsiSafe(text) {
+    return /^[\x00-\xFF]*$/.test(String(text || ""));
+  }
+
+  function ptToMm(pt) {
+    return (pt * 25.4) / 72;
+  }
+
+  function drawWrappedText(pdf, text, x, y, maxWidth, lineHeightMm, align = "left") {
+    const lines = pdf.splitTextToSize(text, maxWidth);
+    lines.forEach((line, idx) => {
+      pdf.text(line, x, y + idx * lineHeightMm, { align, baseline: "top" });
+    });
+    return y + lines.length * lineHeightMm;
+  }
+
+  function buildVectorPdf(pdf) {
+    const PAGE_W = 841;
+    const PAGE_H = 594;
+    const MARGIN = 24;
+    const CONTENT_MAX_W = PAGE_W - 2 * (MARGIN + 16);
+
+    // Pure white page & crisp vector outer border (2.2pt)
+    pdf.setFillColor(255, 255, 255);
+    pdf.rect(0, 0, PAGE_W, PAGE_H, "F");
+    pdf.setDrawColor(0, 0, 0);
+    pdf.setLineWidth(ptToMm(2.2));
+    pdf.rect(MARGIN, MARGIN, PAGE_W - MARGIN * 2, PAGE_H - MARGIN * 2, "S");
+
+    pdf.setTextColor(0, 0, 0);
+
+    // Top Header (y = 81.5mm, y = 115.1mm)
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(72.4);
+    pdf.text("ODISHA UNIVERSITY OF TECHNOLOGY AND RESEARCH", PAGE_W / 2, 81.5, {
+      align: "center",
+      baseline: "top"
+    });
+
+    pdf.setFontSize(62.1);
+    pdf.text("TECHNO CAMPUS, GHATIKIA, BHUBANESWAR", PAGE_W / 2, 115.1, {
+      align: "center",
+      baseline: "top"
+    });
+
+    // Circular OUTR Emblem (120mm x 123.5mm at y = 157.2mm)
+    const logoSrc = (coverLogo && coverLogo.src) || window.OUTR_LOGO_DATA_URI;
+    if (logoSrc && logoSrc.startsWith("data:image/")) {
+      const imgFormat = logoSrc.startsWith("data:image/png") ? "PNG" : "JPEG";
+      pdf.addImage(logoSrc, imgFormat, (PAGE_W - 120) / 2, 157.2, 120, 123.5, undefined, "NONE");
+    }
+
+    // Middle Subject Title (y = 297.0mm)
+    const subjectText = subjectInput.value.trim().toUpperCase() || DEFAULT_SUBJECT_TITLE;
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(62.1);
+    drawWrappedText(pdf, subjectText, PAGE_W / 2, 297.0, CONTENT_MAX_W, ptToMm(62.1 * 1.15), "center");
+
+    // Bottom Two Columns (y = 354.7mm)
+    const colTopY = 354.7;
+    const leftX = MARGIN + 80.4;
+    const leftMaxW = 368;
+    const rightX = leftX + leftMaxW + 19.5;
+    const rightMaxW = PAGE_W - MARGIN - 12 - rightX;
+    const headingLineMm = ptToMm(51.9 * 1.18);
+    const detailLineMm = ptToMm(46.6 * 1.22);
+    const leftDetailMm = ptToMm(46.6 * 1.24);
+
+    // Left Column: Submitted To
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(51.9);
+    pdf.text("Submitted To:", leftX, colTopY, { baseline: "top" });
+
+    let leftY = colTopY + headingLineMm + 8;
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(46.6);
+    const teacherText = teacherInput.value.trim().toUpperCase();
+    if (teacherText) {
+      leftY = drawWrappedText(pdf, teacherText, leftX, leftY, leftMaxW, leftDetailMm) + 5.5;
+    }
+    drawWrappedText(pdf, "SCHOOL OF MECHANICAL SCIENCES", leftX, leftY, leftMaxW, leftDetailMm);
+
+    // Right Column: Submitted By
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(51.9);
+    pdf.text("Submitted By:", rightX, colTopY, { baseline: "top" });
+
+    let rightY = colTopY + headingLineMm + 8;
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(46.6);
+
+    const rows = [
+      { label: "Name:", value: nameInput.value.trim().toUpperCase() },
+      { label: "Registration No.:", value: regNoInput.value.trim().toUpperCase() },
+      { label: "Branch:", value: branchInput.value.trim().toUpperCase() },
+      { label: "Semester:", value: semesterSelect.value, isSemester: true }
+    ];
+
+    const sectionText = sectionInput.value.trim().toUpperCase();
+    if (sectionText) {
+      rows.push({ label: "Section:", value: sectionText });
+    }
+    const groupText = groupInput.value.trim().toUpperCase();
+    if (groupText) {
+      rows.push({ label: "Group:", value: groupText });
+    }
+
+    rows.forEach((row) => {
+      if (row.isSemester) {
+        const match = String(row.value || "").match(/^(\d+)(st|nd|rd|th)$/i);
+        if (match) {
+          const baseText = `${row.label} ${match[1]}`;
+          pdf.setFontSize(46.6);
+          pdf.text(baseText, rightX, rightY, { baseline: "top" });
+          const baseW = pdf.getTextWidth(baseText);
+          pdf.setFontSize(46.6 * 0.64);
+          pdf.text(match[2].toLowerCase(), rightX + baseW + 0.5, rightY - 1.2, { baseline: "top" });
+          pdf.setFontSize(46.6);
+          rightY += detailLineMm + 5.2;
+          return;
+        }
+      }
+      const lineText = row.value ? `${row.label} ${row.value}` : row.label;
+      rightY = drawWrappedText(pdf, lineText, rightX, rightY, rightMaxW, detailLineMm) + 5.2;
+    });
+  }
+
+  // Export to Single-Page A1 Horizontal Vector PDF (841mm x 594mm)
   async function downloadPdf() {
-    if (typeof window.html2canvas !== "function" || !window.jspdf || !window.jspdf.jsPDF) {
+    if (!window.jspdf || !window.jspdf.jsPDF) {
       setStatus("PDF engine unavailable; opening system Print dialog instead.", true);
       window.print();
       return;
@@ -366,48 +493,10 @@
     const originalLabel = btnSpan?.textContent || "Download PDF";
     downloadPdfBtn.disabled = true;
     if (btnSpan) btnSpan.textContent = "Generating...";
-    setStatus("Rendering high-resolution A1 landscape PDF...");
+    setStatus("Generating print-ready vector A1 PDF...");
 
     let offscreenHost = null;
     try {
-      // Clone the A1 sheet unscaled off-screen so preview zoom never affects export
-      offscreenHost = document.createElement("div");
-      offscreenHost.style.position = "fixed";
-      offscreenHost.style.left = "-10000px";
-      offscreenHost.style.top = "0";
-      offscreenHost.style.width = "841mm";
-      offscreenHost.style.height = "594mm";
-      offscreenHost.style.background = "#ffffff";
-      offscreenHost.style.zIndex = "-1";
-
-      const clone = a1Sheet.cloneNode(true);
-      clone.removeAttribute("id");
-      clone.style.position = "static";
-      clone.style.transform = "none";
-      clone.style.boxShadow = "none";
-      clone.style.margin = "0";
-      clone.style.width = "841mm";
-      clone.style.height = "594mm";
-
-      offscreenHost.appendChild(clone);
-      document.body.appendChild(offscreenHost);
-
-      if (document.fonts && document.fonts.ready) {
-        await document.fonts.ready;
-      }
-
-      const canvas = await window.html2canvas(clone, {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: "#ffffff",
-        logging: false,
-        width: clone.offsetWidth,
-        height: clone.offsetHeight,
-        windowWidth: clone.offsetWidth,
-        windowHeight: clone.offsetHeight
-      });
-
-      const imgData = canvas.toDataURL("image/png", 1.0);
       const { jsPDF } = window.jspdf;
       const pdf = new jsPDF({
         orientation: "landscape",
@@ -416,7 +505,62 @@
         compress: true
       });
 
-      pdf.addImage(imgData, "PNG", 0, 0, 841, 594, undefined, "FAST");
+      const allText = [
+        subjectInput.value,
+        teacherInput.value,
+        nameInput.value,
+        regNoInput.value,
+        branchInput.value,
+        semesterSelect.value,
+        sectionInput.value,
+        groupInput.value
+      ].join("");
+
+      if (isWinAnsiSafe(allText)) {
+        buildVectorPdf(pdf);
+      } else if (typeof window.html2canvas === "function") {
+        // Fallback to high-res raster capture only when non-Latin1 Unicode characters are entered
+        offscreenHost = document.createElement("div");
+        offscreenHost.style.position = "fixed";
+        offscreenHost.style.left = "-10000px";
+        offscreenHost.style.top = "0";
+        offscreenHost.style.width = "841mm";
+        offscreenHost.style.height = "594mm";
+        offscreenHost.style.background = "#ffffff";
+        offscreenHost.style.zIndex = "-1";
+
+        const clone = a1Sheet.cloneNode(true);
+        clone.removeAttribute("id");
+        clone.style.position = "static";
+        clone.style.transform = "none";
+        clone.style.boxShadow = "none";
+        clone.style.margin = "0";
+        clone.style.width = "841mm";
+        clone.style.height = "594mm";
+
+        offscreenHost.appendChild(clone);
+        document.body.appendChild(offscreenHost);
+
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+
+        const canvas = await window.html2canvas(clone, {
+          scale: 3,
+          useCORS: true,
+          backgroundColor: "#ffffff",
+          logging: false,
+          width: clone.offsetWidth,
+          height: clone.offsetHeight,
+          windowWidth: clone.offsetWidth,
+          windowHeight: clone.offsetHeight
+        });
+
+        const imgData = canvas.toDataURL("image/png", 1.0);
+        pdf.addImage(imgData, "PNG", 0, 0, 841, 594, undefined, "NONE");
+      } else {
+        buildVectorPdf(pdf);
+      }
 
       const rawRegNo = regNoInput.value.trim().toUpperCase();
       const safeRegNo = rawRegNo.replace(/[^A-Za-z0-9_-]/g, "") || "Student";
