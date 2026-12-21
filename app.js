@@ -270,11 +270,20 @@
 
   function handleFieldInput(event) {
     const target = event.target;
-    if (target.tagName === "INPUT") {
+    if (target.tagName === "INPUT" && !event.isComposing) {
       uppercasePreserveCaret(target);
     }
     updatePreview();
     saveToStorage(getFormState());
+  }
+
+  function handleCompositionEnd(event) {
+    const target = event.target;
+    if (target.tagName === "INPUT") {
+      uppercasePreserveCaret(target);
+      updatePreview();
+      saveToStorage(getFormState());
+    }
   }
 
   /** Wire up a reusable text-input + suggestion-menu combobox. */
@@ -361,16 +370,19 @@
 
     input.addEventListener("input", (e) => {
       handleFieldInput(e);
-      if (!listbox.hidden) {
+      if (listbox.hidden) {
+        openMenu(false);
+      } else {
         renderOptions(input.value);
       }
     });
+    input.addEventListener("compositionend", handleCompositionEnd);
 
     input.addEventListener("keydown", (e) => {
       if (e.key === "ArrowDown") {
         e.preventDefault();
         if (listbox.hidden) {
-          openMenu(true);
+          openMenu(false);
           highlightOption(activeIndex >= 0 ? activeIndex : 0);
         } else {
           highlightOption(activeIndex + 1);
@@ -684,7 +696,8 @@
           pdf.text(baseText, rightX, rightY, { baseline: "top" });
           const baseW = pdf.getTextWidth(baseText);
           pdf.setFontSize(rightPt * 0.64);
-          pdf.text(match[2].toLowerCase(), rightX + baseW + 0.4, rightY - 1.2, { baseline: "top" });
+          const supLiftMm = (rightPt / 41.5) * 1.2;
+          pdf.text(match[2].toLowerCase(), rightX + baseW + 0.4, rightY - supLiftMm, { baseline: "top" });
           pdf.setFontSize(rightPt);
           rightY += detailLineMm + rowGapMm;
           return;
@@ -867,6 +880,7 @@
   // Event Listeners for Editable Fields
   [subjectInput, teacherInput, nameInput, regNoInput, branchInput, sectionInput, groupInput].forEach((input) => {
     input.addEventListener("input", handleFieldInput);
+    input.addEventListener("compositionend", handleCompositionEnd);
   });
 
   semesterSelect.addEventListener("change", () => {
