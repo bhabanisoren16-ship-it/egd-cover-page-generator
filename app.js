@@ -257,6 +257,7 @@
     toggleDetailRow(previewTeacher, previewTeacher, teacher);
     if (previewSchool) {
       previewSchool.textContent = school || DEFAULT_SCHOOL_NAME;
+      previewSchool.classList.toggle("is-placeholder", !school);
     }
     previewName.textContent = student;
     previewRegNo.textContent = regNo;
@@ -608,15 +609,16 @@
     pdf.text("Submitted To:", leftX, colTopY, { baseline: "top" });
 
     const teacherText = normalizeWinAnsiText(teacherInput.value).trim().toUpperCase();
-    const schoolText = normalizeWinAnsiText(schoolInput.value).trim().toUpperCase() || DEFAULT_SCHOOL_NAME;
+    const schoolText = normalizeWinAnsiText(schoolInput.value).trim().toUpperCase();
     pdf.setFont(FONT, "normal");
     let leftPt = 41.5;
     while (leftPt > 32) {
       pdf.setFontSize(leftPt);
       const lineMm = ptToMm(leftPt * 1.18);
       const teacherLines = teacherText ? pdf.splitTextToSize(teacherText, leftMaxW).length : 0;
-      const schoolLines = pdf.splitTextToSize(schoolText, leftMaxW).length;
-      const endY = colTopY + headingLineMm + 5.5 + (teacherLines + schoolLines) * lineMm + (teacherText ? 3.5 : 0);
+      const schoolLines = schoolText ? pdf.splitTextToSize(schoolText, leftMaxW).length : 0;
+      const gapMm = teacherText && schoolText ? 3.5 : 0;
+      const endY = colTopY + headingLineMm + 5.5 + (teacherLines + schoolLines) * lineMm + gapMm;
       if (endY <= frameBottomY) break;
       leftPt -= 2;
     }
@@ -624,9 +626,11 @@
     const leftDetailMm = ptToMm(leftPt * 1.18);
     let leftY = colTopY + headingLineMm + 5.5;
     if (teacherText) {
-      leftY = drawWrappedText(pdf, teacherText, leftX, leftY, leftMaxW, leftDetailMm) + 3.5;
+      leftY = drawWrappedText(pdf, teacherText, leftX, leftY, leftMaxW, leftDetailMm) + (schoolText ? 3.5 : 0);
     }
-    drawWrappedText(pdf, schoolText, leftX, leftY, leftMaxW, leftDetailMm);
+    if (schoolText) {
+      drawWrappedText(pdf, schoolText, leftX, leftY, leftMaxW, leftDetailMm);
+    }
 
     // Right Column: Submitted By (auto-fit inside bottom border)
     pdf.setFont(FONT, "bold");
@@ -782,7 +786,7 @@
       const allText = [
         subjectInput.value,
         teacherInput.value,
-        schoolInput.value || DEFAULT_SCHOOL_NAME,
+        schoolInput.value,
         nameInput.value,
         regNoInput.value,
         branchInput.value,
@@ -807,6 +811,9 @@
 
         const clone = a1Sheet.cloneNode(true);
         clone.removeAttribute("id");
+        clone.querySelectorAll(".is-placeholder").forEach((el) => {
+          el.style.display = "none";
+        });
         clone.style.position = "static";
         clone.style.transform = "none";
         clone.style.boxShadow = "none";
