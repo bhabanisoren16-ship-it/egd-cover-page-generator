@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "egdl_cover_form_v5";
+  const STORAGE_KEY = "egd_cover_form_v6";
   const DEFAULT_SUBJECT_TITLE = "SUBJECT NAME";
   const DEFAULT_SCHOOL_NAME = "SCHOOL NAME";
 
