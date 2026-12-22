@@ -747,15 +747,8 @@
   }
 
   function buildPdfFileName() {
-    const rawName = normalizeWinAnsiText(nameInput.value).trim();
-    const firstWord = rawName ? rawName.split(/\s+/)[0] : "";
-    const firstName = sanitizeFileSegment(firstWord).slice(0, 25).replace(/_+$/g, "");
-    const subject = sanitizeFileSegment(subjectInput.value).slice(0, 50).replace(/_+$/g, "");
-
-    if (firstName && subject) return `${firstName}_${subject}.pdf`;
-    if (firstName) return `${firstName}_Cover.pdf`;
-    if (subject) return `${subject}_Cover.pdf`;
-    return "Cover_Page.pdf";
+    const regNo = sanitizeFileSegment(regNoInput.value).slice(0, 40).replace(/_+$/g, "");
+    return regNo ? `${regNo}.pdf` : "Cover_Page.pdf";
   }
 
   function triggerPdfDownload(pdf, fileName) {
