@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "egd_cover_form_v6";
+  const LEGACY_STORAGE_KEYS = ["egdl_cover_form_v5", "egd_cover_form_v6"];
   const DEFAULT_SUBJECT_TITLE = "SUBJECT NAME";
   const DEFAULT_SCHOOL_NAME = "SCHOOL NAME";
 
@@ -101,20 +101,6 @@
     }
   }
 
-  function getFormState() {
-    return {
-      subjectName: subjectInput.value,
-      teacherName: teacherInput.value,
-      school: schoolInput.value,
-      studentName: nameInput.value,
-      regNo: regNoInput.value,
-      branch: branchInput.value,
-      semester: semesterSelect.value,
-      section: sectionInput.value,
-      group: groupInput.value
-    };
-  }
-
   function applyFormState(state) {
     subjectInput.value = (state.subjectName ?? DEFAULTS.subjectName).toUpperCase();
     teacherInput.value = (state.teacherName ?? DEFAULTS.teacherName).toUpperCase();
@@ -128,32 +114,11 @@
     updatePreview();
   }
 
-  function saveToStorage(state) {
+  function clearSavedStorage() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      LEGACY_STORAGE_KEYS.forEach((key) => localStorage.removeItem(key));
     } catch (_) {
       // Ignore storage errors in restricted environments
-    }
-  }
-
-  function loadFromStorage() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { ...DEFAULTS };
-      const parsed = JSON.parse(raw);
-      return {
-        subjectName: typeof parsed.subjectName === "string" ? parsed.subjectName : DEFAULTS.subjectName,
-        teacherName: typeof parsed.teacherName === "string" ? parsed.teacherName : DEFAULTS.teacherName,
-        school: typeof parsed.school === "string" ? parsed.school : DEFAULTS.school,
-        studentName: typeof parsed.studentName === "string" ? parsed.studentName : DEFAULTS.studentName,
-        regNo: typeof parsed.regNo === "string" ? parsed.regNo : DEFAULTS.regNo,
-        branch: typeof parsed.branch === "string" ? parsed.branch : DEFAULTS.branch,
-        semester: typeof parsed.semester === "string" ? parsed.semester : DEFAULTS.semester,
-        section: typeof parsed.section === "string" ? parsed.section : DEFAULTS.section,
-        group: typeof parsed.group === "string" ? parsed.group : DEFAULTS.group
-      };
-    } catch (_) {
-      return { ...DEFAULTS };
     }
   }
 
@@ -274,7 +239,6 @@
       uppercasePreserveCaret(target);
     }
     updatePreview();
-    saveToStorage(getFormState());
   }
 
   function handleCompositionEnd(event) {
@@ -282,7 +246,6 @@
     if (target.tagName === "INPUT") {
       uppercasePreserveCaret(target);
       updatePreview();
-      saveToStorage(getFormState());
     }
   }
 
@@ -310,7 +273,6 @@
       input.value = item;
       closeMenu();
       updatePreview();
-      saveToStorage(getFormState());
     }
 
     function renderOptions(filterText = "") {
@@ -885,12 +847,10 @@
 
   semesterSelect.addEventListener("change", () => {
     updatePreview();
-    saveToStorage(getFormState());
   });
 
   resetBtn.addEventListener("click", () => {
     applyFormState(DEFAULTS);
-    saveToStorage(DEFAULTS);
     schoolMenu.closeMenu();
     setStatus("Reset all fields to defaults.");
   });
@@ -1035,9 +995,19 @@
     ro.observe(previewViewport);
   }
 
+  // Always start fresh on page load/refresh or back-forward restore (no persisted form data)
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+      applyFormState(DEFAULTS);
+      schoolMenu.closeMenu();
+      updatePreviewScale();
+    }
+  });
+
   // Initialize App
   initLockedLogo();
-  applyFormState(loadFromStorage());
+  clearSavedStorage();
+  applyFormState(DEFAULTS);
   updatePreviewScale();
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
